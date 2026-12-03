@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home: Learning Dashboard (Mobile) — Lexis Cinema</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E5E2E1',
+        'word-learning': '#FABC4D',
+        'word-unknown': '#71B0EC',
+        'light-primary': '#1C1B1B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5E2E1',
+        'light-on-primary-container': '#1C1B1B',
+        'light-secondary': '#474646',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBE7E7',
+        'light-on-secondary-container': '#1C1B1B',
+        'light-tertiary': '#5F5E5E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EBE7E7',
+        'light-on-tertiary-container': '#1C1B1B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F8',
+        'light-on-background': '#1C1B1B',
+        'light-surface': '#FCF9F8',
+        'light-surface-dim': '#DCD9D9',
+        'light-surface-bright': '#FCF9F8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F2',
+        'light-surface-container': '#F0EDEC',
+        'light-surface-container-high': '#EBE7E7',
+        'light-surface-container-highest': '#E5E2E1',
+        'light-on-surface': '#1C1B1B',
+        'light-surface-variant': '#EBE7E7',
+        'light-on-surface-variant': '#474646',
+        'light-outline': '#787776',
+        'light-outline-variant': '#D4D2D0',
+        'light-inverse-surface': '#313030',
+        'light-inverse-on-surface': '#F3F0EF',
+        'light-inverse-primary': '#E5E2E1',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#E5E2E1',
+        'dark-on-primary': '#141414',
+        'dark-primary-container': '#353534',
+        'dark-on-primary-container': '#E5E2E1',
+        'dark-secondary': '#B8B6B5',
+        'dark-on-secondary': '#141414',
+        'dark-secondary-container': '#2A2A2A',
+        'dark-on-secondary-container': '#E5E2E1',
+        'dark-tertiary': '#9E9E9E',
+        'dark-on-tertiary': '#141414',
+        'dark-tertiary-container': '#2A2A2A',
+        'dark-on-tertiary-container': '#E5E2E1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131313',
+        'dark-on-background': '#E5E2E1',
+        'dark-surface': '#131313',
+        'dark-surface-dim': '#131313',
+        'dark-surface-bright': '#393939',
+        'dark-surface-container-lowest': '#0E0E0E',
+        'dark-surface-container-low': '#1C1B1B',
+        'dark-surface-container': '#201F1F',
+        'dark-surface-container-high': '#2A2A2A',
+        'dark-surface-container-highest': '#353534',
+        'dark-on-surface': '#E5E2E1',
+        'dark-surface-variant': '#2A2A2A',
+        'dark-on-surface-variant': '#9E9E9E',
+        'dark-outline': '#787776',
+        'dark-outline-variant': '#2E2E2E',
+        'dark-inverse-surface': '#E5E2E1',
+        'dark-inverse-on-surface': '#313030',
+        'dark-inverse-primary': '#1C1B1B',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Mono"', 'sans-serif'],
+        'mono': ['"PT Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=PT+Mono:wght@400&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="px-gutter-md py-gutter-md border-b border-dark-outline-variant flex items-center justify-between gap-gutter-sm bg-dark-surface-container-lowest">
+      <div class="flex flex-col">
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-dark-on-surface">Study Overview</h1>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-dark-on-surface-variant">WED, DEC 2 · 14-DAY STREAK</span>
+      </div>
+      <span data-design-text-token="label-sm" class="font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant">
+        35/45M
+      </span>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 flex flex-col gap-gutter-md p-gutter-md">
+      <!-- Compact Statistics Row -->
+      <section aria-label="Statistics" class="grid grid-cols-3 gap-gutter-sm">
+        <div class="rounded bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">WEEK</span>
+          <span data-design-text-token="title-md" class="font-body text-title-md tabular-nums text-dark-on-surface">11.4h</span>
+        </div>
+        <div class="rounded bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">FSRS</span>
+          <span data-design-text-token="title-md" class="font-body text-title-md tabular-nums text-dark-on-surface">91.4%</span>
+        </div>
+        <div class="rounded bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">NODES</span>
+          <span data-design-text-token="title-md" class="font-body text-title-md tabular-nums text-dark-on-surface">68</span>
+        </div>
+      </section>
+
+      <!-- Today's Schedule (Next Up) -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">SCHEDULE · TODAY</span>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface">18 CARDS DUE</span>
+        </div>
+
+        <!-- Due Now Card -->
+        <article class="rounded-md bg-dark-surface-container-high border border-accent p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-dark-on-surface">14:30 · DUE NOW</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">15 MIN</span>
+          </div>
+          <h2 data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface">FSRS Vocabulary Review (18)</h2>
+          <button type="button" class="w-full py-gutter-xs rounded bg-dark-primary text-dark-on-primary">
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Start Review</span>
+          </button>
+        </article>
+
+        <!-- Upcoming Today -->
+        <div class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex items-center justify-between">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-dark-on-surface-variant">19:00 · BIOLOGY</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Lesson 04 · §2.4 Melatonin</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">20m</span>
+        </div>
+
+        <div class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex items-center justify-between">
+          <div class="flex flex-col">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-dark-on-surface-variant">THU 18:00 · ELECTRONICS</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Lab 03 · Button &amp; Pull-down</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">25m</span>
+        </div>
+      </section>
+
+      <!-- What You Learned (Track Progress) -->
+      <section class="flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">LEARNING STATE</span>
+
+        <article class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface">English · Cinema</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-dark-on-surface">B1 · 3,420</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+            <div class="w-3/4 h-full bg-dark-on-surface rounded-full"></div>
+          </div>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">42 new words learned this week</span>
+        </article>
+
+        <article class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface">Biology · 3D Body</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-dark-on-surface">4/8 · 52%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+            <div class="w-1/2 h-full bg-dark-on-surface rounded-full"></div>
+          </div>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">24 saved notes · 68 graph nodes</span>
+        </article>
+
+        <article class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface">Electronics · Arduino</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-dark-on-surface">2/16 · 12%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+            <div class="w-1/6 h-full bg-dark-on-surface rounded-full"></div>
+          </div>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">Ohm&#39;s law LED circuit verified</span>
+        </article>
+      </section>
+    </main>
+
+    <!-- Bottom Mobile Navigation -->
+    <nav aria-label="Main navigation" class="border-t border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm grid grid-cols-4 gap-gutter-xs">
+      <a href="#" class="flex flex-col items-center gap-gutter-xs text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">space_dashboard</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm">HOME</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-gutter-xs text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm">LANG</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-gutter-xs text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">accessibility_new</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm">BIO</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-gutter-xs text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">memory</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm">LAB</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html><html lang="uk" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Електроніка: Симулятор (Мобільний) — Lexis Cinema</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E5E2E1',
+        'word-learning': '#FABC4D',
+        'word-unknown': '#71B0EC',
+        'light-primary': '#1C1B1B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5E2E1',
+        'light-on-primary-container': '#1C1B1B',
+        'light-secondary': '#474646',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBE7E7',
+        'light-on-secondary-container': '#1C1B1B',
+        'light-tertiary': '#5F5E5E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EBE7E7',
+        'light-on-tertiary-container': '#1C1B1B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F8',
+        'light-on-background': '#1C1B1B',
+        'light-surface': '#FCF9F8',
+        'light-surface-dim': '#DCD9D9',
+        'light-surface-bright': '#FCF9F8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F2',
+        'light-surface-container': '#F0EDEC',
+        'light-surface-container-high': '#EBE7E7',
+        'light-surface-container-highest': '#E5E2E1',
+        'light-on-surface': '#1C1B1B',
+        'light-surface-variant': '#EBE7E7',
+        'light-on-surface-variant': '#474646',
+        'light-outline': '#787776',
+        'light-outline-variant': '#D4D2D0',
+        'light-inverse-surface': '#313030',
+        'light-inverse-on-surface': '#F3F0EF',
+        'light-inverse-primary': '#E5E2E1',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#E5E2E1',
+        'dark-on-primary': '#141414',
+        'dark-primary-container': '#353534',
+        'dark-on-primary-container': '#E5E2E1',
+        'dark-secondary': '#B8B6B5',
+        'dark-on-secondary': '#141414',
+        'dark-secondary-container': '#2A2A2A',
+        'dark-on-secondary-container': '#E5E2E1',
+        'dark-tertiary': '#9E9E9E',
+        'dark-on-tertiary': '#141414',
+        'dark-tertiary-container': '#2A2A2A',
+        'dark-on-tertiary-container': '#E5E2E1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131313',
+        'dark-on-background': '#E5E2E1',
+        'dark-surface': '#131313',
+        'dark-surface-dim': '#131313',
+        'dark-surface-bright': '#393939',
+        'dark-surface-container-lowest': '#0E0E0E',
+        'dark-surface-container-low': '#1C1B1B',
+        'dark-surface-container': '#201F1F',
+        'dark-surface-container-high': '#2A2A2A',
+        'dark-surface-container-highest': '#353534',
+        'dark-on-surface': '#E5E2E1',
+        'dark-surface-variant': '#2A2A2A',
+        'dark-on-surface-variant': '#9E9E9E',
+        'dark-outline': '#787776',
+        'dark-outline-variant': '#2E2E2E',
+        'dark-inverse-surface': '#E5E2E1',
+        'dark-inverse-on-surface': '#313030',
+        'dark-inverse-primary': '#1C1B1B',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Mono"', 'sans-serif'],
+        'mono': ['"PT Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=PT+Mono:wght@400&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col justify-between bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Header -->
+    <header class="px-gutter-md py-gutter-sm border-b border-dark-outline-variant flex items-center justify-between gap-gutter-sm bg-dark-surface-container-lowest">
+      <div class="flex flex-col min-w-0">
+        <h1 data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface truncate">Електроніка · Урок 02</h1>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">ARDUINO UNO · 3D СИМУЛЯТОР</span>
+      </div>
+      <button type="button" onclick="toggleMobileSim()" class="shrink-0 inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-dark-primary text-dark-on-primary">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">play_arrow</span>
+        <span id="m-sim-label" data-design-text-token="label-lg" class="font-body text-label-lg">Тест</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Simulator -->
+    <main class="flex-1 flex flex-col gap-gutter-md p-gutter-md">
+      <!-- 3D Simulator Viewport -->
+      <section class="relative aspect-video rounded-md overflow-hidden border border-dark-outline-variant bg-dark-surface-container-lowest">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAx2atgtTVIXmiDTbpV2m6v3ba66BgikP096gaSqKR0rtoW2x6FwiImfkjW6JgVPEUD0-O5AyMDbr1zUtUbMggXWghLOc_3Kq-8nmz1JrbwPcIoeOPoiXKKOmV7UkX3hlvWbcbxjQo6p3i6hGhGkYARo-TfprmT-gHugsSeHtYaZFzsWuXySc5-oYC5aTTllk4Pu70vk-5kH9oRA2JobyKmctndWh9PnlUlh_XwyxLL1IQzUqThC4Q" alt="3D симулятор Arduino Uno та макетної плати" class="w-full h-full object-cover">
+        <div class="absolute top-gutter-sm left-gutter-sm">
+          <span id="m-pin-badge" data-design-text-token="label-sm" class="font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-lowest/90 text-dark-on-surface border border-dark-outline-variant">
+            PIN 13 · 5.0V · LED УВІМК
+          </span>
+        </div>
+      </section>
+
+      <!-- Live Multimeter Readout -->
+      <section class="grid grid-cols-3 gap-gutter-sm">
+        <div class="rounded bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">НАПРУГА</span>
+          <span data-design-text-token="title-md" class="font-body text-title-md tabular-nums text-dark-on-surface">5.00 V</span>
+        </div>
+        <div class="rounded bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">ОПІР R1</span>
+          <span id="m-ohm" data-design-text-token="title-md" class="font-body text-title-md tabular-nums text-dark-on-surface">220 Ω</span>
+        </div>
+        <div class="rounded bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">СТРУМ</span>
+          <span id="m-ma" data-design-text-token="title-md" class="font-body text-title-md tabular-nums text-dark-on-surface">13.6 mA</span>
+        </div>
+      </section>
+
+      <!-- Practical Resistor Slider -->
+      <section class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">ПРАКТИЧНИЙ ТЕСТ РЕЗИСТОРА</span>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface">100–1000 Ω</span>
+        </div>
+        <input type="range" min="100" max="1000" step="10" value="220" oninput="updateMobileOhm(this.value)" class="w-full accent-dark-on-surface">
+      </section>
+
+      <!-- Tabs: Компоненти | Код | Монітор -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div role="tablist" aria-label="Інструменти симулятора" class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded bg-dark-surface-container-low border border-dark-outline-variant">
+          <button id="etab-parts" role="tab" aria-selected="true" type="button" onclick="switchElecTab(&#39;parts&#39;)" class="py-gutter-xs rounded-sm bg-dark-surface-container-high text-dark-on-surface">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm">СХЕМА</span>
+          </button>
+          <button id="etab-code" role="tab" aria-selected="false" type="button" onclick="switchElecTab(&#39;code&#39;)" class="py-gutter-xs rounded-sm text-dark-on-surface-variant">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm">КОД</span>
+          </button>
+          <button id="etab-serial" role="tab" aria-selected="false" type="button" onclick="switchElecTab(&#39;serial&#39;)" class="py-gutter-xs rounded-sm text-dark-on-surface-variant">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm">МОНІТОР</span>
+          </button>
+        </div>
+
+        <!-- Tab Panel: Parts / Wiring -->
+        <div id="epanel-parts" role="tabpanel" class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between py-gutter-xs border-b border-dark-outline-variant">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Pin 13 → Анод LED (+)</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">5.0V</span>
+          </div>
+          <div class="flex items-center justify-between py-gutter-xs">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Катод (-) → R1 → GND</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">220 Ω</span>
+          </div>
+        </div>
+
+        <!-- Tab Panel: Code -->
+        <div id="epanel-code" role="tabpanel" class="hidden rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-sm">
+          <pre class="font-mono text-label-sm text-dark-on-surface overflow-x-auto leading-relaxed">void setup() { pinMode(13, OUTPUT); }
+void loop() {
+  digitalWrite(13, HIGH);
+  delay(1000);
+}</pre>
+        </div>
+
+        <!-- Tab Panel: Serial Monitor -->
+        <div id="epanel-serial" role="tabpanel" class="hidden rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs font-mono text-label-sm text-dark-on-surface-variant">
+          <span>[10:58:01] LED ON · 5.0V · 13.6 mA</span>
+          <span>[10:58:02] LED OFF · 0.0V · 0.0 mA</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Mobile Navigation -->
+    <nav aria-label="Навігація електроніки" class="border-t border-dark-outline-variant bg-dark-surface-container-lowest px-gutter-md py-gutter-sm grid grid-cols-3 gap-gutter-sm">
+      <a href="#" class="flex flex-col items-center gap-gutter-xs text-dark-on-surface">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">memory</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm">СИМУЛЯТОР</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-gutter-xs text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">developer_board</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm">УРОКИ</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-gutter-xs text-dark-on-surface-variant">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">layers</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm">GERBER PCB</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    let mSim = true;
+    function toggleMobileSim() {
+      mSim = !mSim;
+      const lbl = document.getElementById('m-sim-label');
+      const badge = document.getElementById('m-pin-badge');
+      if (lbl) lbl.textContent = mSim ? 'Стоп' : 'Тест';
+      if (badge) badge.textContent = mSim ? 'PIN 13 · 5.0V · LED УВІМК' : 'ПАУЗА · 0.0V';
+    }
+    function updateMobileOhm(val) {
+      const r = Number(val);
+      const ma = ((5.0 - 2.0) / r * 1000).toFixed(1);
+      document.getElementById('m-ohm').textContent = r + ' Ω';
+      document.getElementById('m-ma').textContent = ma + ' mA';
+    }
+    function switchElecTab(name) {
+      ['parts', 'code', 'serial'].forEach((k) => {
+        const p = document.getElementById('epanel-' + k);
+        const t = document.getElementById('etab-' + k);
+        const active = k === name;
+        if (p) {
+          p.classList.toggle('hidden', !active);
+          if (k !== 'code') p.classList.toggle('flex', active);
+        }
+        if (t) {
+          t.setAttribute('aria-selected', active ? 'true' : 'false');
+          t.className = active
+            ? 'py-gutter-xs rounded-sm bg-dark-surface-container-high text-dark-on-surface'
+            : 'py-gutter-xs rounded-sm text-dark-on-surface-variant';
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

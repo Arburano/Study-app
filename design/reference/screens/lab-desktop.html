@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="uk" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Електроніка: Симулятор (ПК) — Lexis Cinema</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E5E2E1',
+        'word-learning': '#FABC4D',
+        'word-unknown': '#71B0EC',
+        'light-primary': '#1C1B1B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5E2E1',
+        'light-on-primary-container': '#1C1B1B',
+        'light-secondary': '#474646',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBE7E7',
+        'light-on-secondary-container': '#1C1B1B',
+        'light-tertiary': '#5F5E5E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EBE7E7',
+        'light-on-tertiary-container': '#1C1B1B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F8',
+        'light-on-background': '#1C1B1B',
+        'light-surface': '#FCF9F8',
+        'light-surface-dim': '#DCD9D9',
+        'light-surface-bright': '#FCF9F8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F2',
+        'light-surface-container': '#F0EDEC',
+        'light-surface-container-high': '#EBE7E7',
+        'light-surface-container-highest': '#E5E2E1',
+        'light-on-surface': '#1C1B1B',
+        'light-surface-variant': '#EBE7E7',
+        'light-on-surface-variant': '#474646',
+        'light-outline': '#787776',
+        'light-outline-variant': '#D4D2D0',
+        'light-inverse-surface': '#313030',
+        'light-inverse-on-surface': '#F3F0EF',
+        'light-inverse-primary': '#E5E2E1',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#E5E2E1',
+        'dark-on-primary': '#141414',
+        'dark-primary-container': '#353534',
+        'dark-on-primary-container': '#E5E2E1',
+        'dark-secondary': '#B8B6B5',
+        'dark-on-secondary': '#141414',
+        'dark-secondary-container': '#2A2A2A',
+        'dark-on-secondary-container': '#E5E2E1',
+        'dark-tertiary': '#9E9E9E',
+        'dark-on-tertiary': '#141414',
+        'dark-tertiary-container': '#2A2A2A',
+        'dark-on-tertiary-container': '#E5E2E1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131313',
+        'dark-on-background': '#E5E2E1',
+        'dark-surface': '#131313',
+        'dark-surface-dim': '#131313',
+        'dark-surface-bright': '#393939',
+        'dark-surface-container-lowest': '#0E0E0E',
+        'dark-surface-container-low': '#1C1B1B',
+        'dark-surface-container': '#201F1F',
+        'dark-surface-container-high': '#2A2A2A',
+        'dark-surface-container-highest': '#353534',
+        'dark-on-surface': '#E5E2E1',
+        'dark-surface-variant': '#2A2A2A',
+        'dark-on-surface-variant': '#9E9E9E',
+        'dark-outline': '#787776',
+        'dark-outline-variant': '#2E2E2E',
+        'dark-inverse-surface': '#E5E2E1',
+        'dark-inverse-on-surface': '#313030',
+        'dark-inverse-primary': '#1C1B1B',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Mono"', 'sans-serif'],
+        'mono': ['"PT Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=PT+Mono:wght@400&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-[260px_1fr] bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Navigation Sidebar (Shell Parity) -->
+    <aside class="hidden lg:flex min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex-col justify-between gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between px-gutter-sm py-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg text-dark-on-surface" aria-hidden="true">movie_edit</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-dark-on-surface">Lexis Cinema</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">LAB</span>
+        </div>
+
+        <nav aria-label="Головна навігація" class="flex flex-col gap-gutter-xs">
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Плеєр</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-dark-on-surface-variant hover:bg-dark-surface-container">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">accessibility_new</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Біологія і тіло</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-dark-on-surface-variant">52%</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">memory</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Електроніка</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-dark-on-surface">2/16</span>
+          </a>
+        </nav>
+
+        <!-- Practice Lessons / Components -->
+        <section class="flex flex-col gap-gutter-xs pt-gutter-md border-t border-dark-outline-variant px-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">ПРАКТИЧНІ СХЕМИ</span>
+          <ul class="flex flex-col gap-gutter-xs pt-gutter-xs">
+            <li class="text-body-md text-dark-on-surface-variant">01 · Плата Arduino Uno</li>
+            <li class="text-body-md text-dark-on-surface font-bold">02 · LED + Резистор 220Ω</li>
+            <li class="text-body-md text-dark-on-surface-variant">03 · Кнопка + Pull-down</li>
+            <li class="text-body-md text-dark-on-surface-variant">04 · Потенціометр (A0)</li>
+            <li class="text-body-md text-dark-on-surface-variant">05 · Ультразвук HC-SR04</li>
+          </ul>
+        </section>
+
+        <!-- Drag & Drop Components Library -->
+        <section class="flex flex-col gap-gutter-xs pt-gutter-md border-t border-dark-outline-variant px-gutter-sm">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">КОМПОНЕНТИ</span>
+          <div class="grid grid-cols-2 gap-gutter-xs pt-gutter-xs">
+            <button type="button" class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant text-left hover:border-accent">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface">+ LED</span>
+            </button>
+            <button type="button" class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant text-left hover:border-accent">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface">+ Резистор</span>
+            </button>
+            <button type="button" class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant text-left hover:border-accent">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface">+ Кнопка</span>
+            </button>
+            <button type="button" class="px-gutter-xs py-gutter-xs rounded bg-dark-surface-container border border-dark-outline-variant text-left hover:border-accent">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface">+ Мультиметр</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <div class="pt-gutter-md border-t border-dark-outline-variant px-gutter-sm flex items-center justify-between">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">КОНТРОЛЕР</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">ATmega328P · 5V</span>
+        </div>
+        <span class="material-symbols-outlined text-title-md text-dark-on-surface-variant" aria-hidden="true">developer_board</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex flex-col min-w-0">
+      <header class="px-gutter-lg py-gutter-md border-b border-dark-outline-variant flex flex-wrap items-center justify-between gap-gutter-md bg-dark-surface">
+        <div class="flex flex-wrap items-center gap-gutter-md">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">
+            Урок 02 · Блимання LED та закон Ома
+          </h1>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">
+            ARDUINO UNO · ПЕРЕВІРКА НА ПРАКТИЦІ
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div role="tablist" aria-label="Режим перегляду плати" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-dark-surface-container-low border border-dark-outline-variant">
+            <button role="tab" aria-selected="true" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-high text-dark-on-surface">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm">3D СИМУЛЯТОР</span>
+            </button>
+            <button role="tab" aria-selected="false" class="px-gutter-sm py-gutter-xs rounded-sm text-dark-on-surface-variant">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm">СХЕМА</span>
+            </button>
+            <button role="tab" aria-selected="false" class="px-gutter-sm py-gutter-xs rounded-sm text-dark-on-surface-variant">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm">GERBER PCB</span>
+            </button>
+          </div>
+
+          <button id="sim-toggle-btn" type="button" onclick="toggleSim()" class="shrink-0 inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-primary text-dark-on-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+            <span id="sim-btn-label" data-design-text-token="label-lg" class="font-body text-label-lg whitespace-nowrap">Запустити симуляцію</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Simulator + Code/Telemetry Split -->
+      <main class="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-gutter-lg p-gutter-lg items-start">
+        <!-- Left Column: 3D Board + Live Telemetry & Component Tester -->
+        <div class="flex flex-col gap-gutter-md min-w-0">
+          <!-- 3D Simulator Viewport -->
+          <section class="rounded-md overflow-hidden border border-dark-outline-variant bg-dark-surface-container-lowest">
+            <div class="relative aspect-video bg-dark-surface-container-lowest">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrAx2atgtTVIXmiDTbpV2m6v3ba66BgikP096gaSqKR0rtoW2x6FwiImfkjW6JgVPEUD0-O5AyMDbr1zUtUbMggXWghLOc_3Kq-8nmz1JrbwPcIoeOPoiXKKOmV7UkX3hlvWbcbxjQo6p3i6hGhGkYARo-TfprmT-gHugsSeHtYaZFzsWuXySc5-oYC5aTTllk4Pu70vk-5kH9oRA2JobyKmctndWh9PnlUlh_XwyxLL1IQzUqThC4Q" alt="3D симулятор Arduino Uno та макетної плати з резистором і світлодіодом" class="w-full h-full object-cover">
+              <!-- Pinout & Live State Overlays -->
+              <div class="absolute top-gutter-md left-gutter-md flex items-center gap-gutter-sm">
+                <span id="sim-status-badge" data-design-text-token="label-sm" class="font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-lowest/90 text-dark-on-surface border border-dark-outline-variant">
+                  PIN 13 · HIGH (5.0V)
+                </span>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-lowest/90 text-dark-on-surface-variant border border-dark-outline-variant">
+                  LED1 · УВІМК
+                </span>
+              </div>
+
+              <div class="absolute bottom-gutter-md inset-x-gutter-md flex items-center justify-between">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-lowest/90 text-dark-on-surface-variant border border-dark-outline-variant">
+                  ПЕРЕГЛЯД: WASD · ОБЕРТАННЯ Q/E · КОЛІЩАТКО ZOOM
+                </span>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container-lowest/90 text-dark-on-surface border border-dark-outline-variant">
+                  R1 = 220 Ω
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Live Multimeter / Component Tester -->
+          <section class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">ТЕСТ КОМПОНЕНТІВ ТА МУЛЬТИМЕТР (I = U / R)</span>
+              <span id="safety-badge" data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface">СТАН: НОРМА (&lt; 20 mA)</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-gutter-md">
+              <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">НАПРУГА (PIN 13)</span>
+                <span data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums text-dark-on-surface">5.00 V</span>
+              </div>
+              <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">ОПІР (R1)</span>
+                <span id="ohm-readout" data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums text-dark-on-surface">220 Ω</span>
+              </div>
+              <div class="rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">СТРУМ ЧЕРЕЗ LED</span>
+                <span id="ma-readout" data-design-text-token="headline-md" class="font-headline text-headline-md tabular-nums text-dark-on-surface">13.6 mA</span>
+              </div>
+            </div>
+
+            <!-- Interactive Resistance Slider -->
+            <label class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Змінити номінал резистора R1 на практиці</span>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">100 Ω — 1000 Ω</span>
+              </div>
+              <input id="resistor-slider" type="range" min="100" max="1000" step="10" value="220" oninput="updateOhm(this.value)" class="w-full accent-dark-on-surface cursor-pointer">
+            </label>
+          </section>
+        </div>
+
+        <!-- Right Column: Arduino Code + Serial Monitor + Pinout -->
+        <aside class="flex flex-col gap-gutter-md">
+          <!-- Code Editor Card -->
+          <section class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface">SKETCH.INO · C++</span>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">ATmega328P</span>
+            </div>
+            <pre class="font-mono text-mono-md text-dark-on-surface bg-dark-surface-container-lowest border border-dark-outline-variant rounded p-gutter-sm overflow-x-auto leading-relaxed">void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  digitalWrite(13, HIGH);
+  Serial.println(&#34;LED ON · 5.0V&#34;);
+  delay(1000);
+  digitalWrite(13, LOW);
+  delay(1000);
+}</pre>
+          </section>
+
+          <!-- Serial Monitor -->
+          <section class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface">SERIAL MONITOR · 9600 BAUD</span>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">LIVE</span>
+            </div>
+            <div class="font-mono text-label-sm text-dark-on-surface-variant bg-dark-surface-container-lowest border border-dark-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
+              <span>[10:58:01] LED ON · 5.0V · 13.6 mA</span>
+              <span>[10:58:02] LED OFF · 0.0V · 0.0 mA</span>
+              <span class="text-dark-on-surface">[10:58:03] LED ON · 5.0V · 13.6 mA</span>
+            </div>
+          </section>
+
+          <!-- Pinout Reference -->
+          <section class="rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">РОЗПІНОВКА ПІДКЛЮЧЕННЯ</span>
+            <div class="flex items-center justify-between py-gutter-xs border-b border-dark-outline-variant">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Digital Pin 13 (PWM)</span>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">→ Анод LED (+)</span>
+            </div>
+            <div class="flex items-center justify-between py-gutter-xs">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">GND (Земля)</span>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">→ R1 220Ω → Катод (-)</span>
+            </div>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    let running = true;
+    function toggleSim() {
+      running = !running;
+      const lbl = document.getElementById('sim-btn-label');
+      const badge = document.getElementById('sim-status-badge');
+      if (lbl) lbl.textContent = running ? 'Зупинити симуляцію' : 'Запустити симуляцію';
+      if (badge) badge.textContent = running ? 'PIN 13 · HIGH (5.0V)' : 'ПАУЗА · 0.0V';
+    }
+
+    function updateOhm(val) {
+      const r = Number(val);
+      const ma = ((5.0 - 2.0) / r * 1000).toFixed(1);
+      const ohmEl = document.getElementById('ohm-readout');
+      const maEl = document.getElementById('ma-readout');
+      const safeEl = document.getElementById('safety-badge');
+      if (ohmEl) ohmEl.textContent = r + ' Ω';
+      if (maEl) maEl.textContent = ma + ' mA';
+      if (safeEl) safeEl.textContent = Number(ma) > 20 ? 'УВАГА: ВИСОКИЙ СТРУМ (>20 mA)' : 'СТАН: НОРМА (< 20 mA)';
+    }
+  </script>
+
+
+</body></html>

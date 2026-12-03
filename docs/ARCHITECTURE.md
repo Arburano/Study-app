@@ -1,0 +1,305 @@
+# Архітектура Study App
+
+Персональний «навчальний комбайн» для **ПК (Windows/Linux) і Android 13** з однієї кодової бази, з офлайн-роботою і синхронізацією між пристроями (не realtime: раз на годину + вручну + при відкритті/закритті).
+
+Модулі:
+1. **Мови та медіа:** власний плеєр (фільми / серіали / аніме / YouTube / локальні файли), автопошук субтитрів, клікабельні слова, словник, Sentence Mining, FSRS, аналіз складності серії, офлайн-завантаження відео разом із субтитрами.
+2. **Курси (будь-який предмет):** урок як блоки тексту/веб-сторінки/відео, виділення з нотатками/питаннями/ШІ, конспект, прогресивна майндмапа, ШІ-наставник (діагностика → план → уроки → слабкі місця → контроль) — функціонал LearnHarness.
+3. **Лабораторія електроніки:** симулятори схем (CircuitJS1), Arduino (avr8js + Wokwi elements), PCB (Gerber), автоперевірка практичних завдань.
+4. **Здоров'я / 3D-тіло:** модель тіла по системах, зафарбовування вивченого.
+
+Вихідне обговорення (PDF) зводиться до рішення, описаного нижче. Розбір макетів — [`SCREENS.md`](SCREENS.md), дизайн-система — [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md), етапи — [`ROADMAP.md`](ROADMAP.md).
+
+---
+
+## 1. Ключові рішення
+
+| # | Рішення | Чому | Відкинуті альтернативи |
+|---|---|---|---|
+| 1 | **Tauri v2** (Rust-ядро + системний WebView) для Windows, Linux і Android з одного коду | 3D, симулятори, майндмапа, виділення тексту — все веб-технології; вони живуть прямо в UI без «мостів». Малий розмір (~15–25 МБ), мало RAM | Flutter (довелося б тягнути WebView-острови для всіх веб-модулів і JS-міст), Electron + Capacitor (два рантайми, важкий ПК-білд) |
+| 2 | **React 19 + TypeScript (strict) + Vite** | Найбільша екосистема для потрібних бібліотек (Cytoscape, three/R3F, CodeMirror) | — |
+| 3 | **Local-first:** SQLite на кожному пристрої — джерело правди | Повна офлайн-робота, миттєвий FTS5-пошук | Google Sheets як основна БД (повільно, ліміти, не працює офлайн) |
+| 4 | **Синхронізація через Google Apps Script Web App** ↔ Google Sheets (рядки) + Google Drive (файли нотаток) | Безкоштовно, без власного сервера, без OAuth-токенів, що протухають кожні 7 днів у тестовому режимі; таблиці зручно переглядати/правити з ПК | Синхронізація одного `.sqlite` файлу через Drive (конфлікти й втрата даних), власний VPS |
+| 5 | **Важкі файли (відео, субтитри, Gerber) — Syncthing** між ПК і телефоном (зовнішня утиліта) | P2P по Wi-Fi, без ліміту розміру, не займає Google Drive | Drive (ліміти GAS ~50 МБ на запит) |
+| 6 | **Платформозалежне — тонкі адаптери:** ПК → sidecar-и `yt-dlp` + `ffmpeg`; Android → власний Kotlin Tauri-плагін (NewPipeExtractor, ремукс HLS, WorkManager) | Решта коду однакова | — |
+| 7 | **ШІ через абстракцію `AiProvider`**, за замовчуванням Gemini API (модель налаштовується) | Контекстний переклад, відповіді на виділене, тести, плани, демо. Можна підмінити провайдера | — |
+| 8 | **Джерела медіа — плагінна система провайдерів.** Вбудовані тільки легальні: локальні файли, прямі URL, YouTube, власні медіасервери (Jellyfin/Plex-подібні) | Застосунок тільки для себе (APK без сторів), але репозиторій не містить скрейперів піратських сайтів. Сторонні провайдери користувач підключає сам як аддон за URL | — |
+| 9 | Ідентифікатори **UUIDv7**, версія запису — **HLC** (hybrid logical clock), м'яке видалення | Немає колізій офлайн-записів, LWW стійкий до розсинхрону годинників | автоінкремент, `updated_at` з годинника пристрою |
+
+---
+
+## 2. Технологічний стек
+
+### Клієнт (спільний для всіх платформ)
+
+| Шар | Технологія |
+|---|---|
+| Оболонка | Tauri v2 (`tauri`, `tauri-build`), capabilities за принципом мінімальних прав |
+| UI | React 19, TypeScript strict, Vite |
+| Маршрутизація | TanStack Router (типізовані маршрути, code-splitting за модулями) |
+| Серверний/асинхронний стан | TanStack Query (запити до БД і нативних команд як «сервера») |
+| UI-стан | Zustand (плеєр, layout, сесія повторення) |
+| Стилі | Tailwind CSS v4 + CSS-змінні з `design/tokens/tokens.css`; кастомні варіанти `compact / landscape / medium / expanded / touch` |
+| Доступні примітиви | Radix UI (Dialog, Popover, Tabs, Slider…), `vaul` для bottom sheet |
+| Шрифти/іконки | `@fontsource/cormorant-garamond`, `@fontsource/pt-sans`, `@fontsource/pt-mono`, Material Symbols локально |
+| БД | SQLite через `tauri-plugin-sql` (sqlx) + **Drizzle ORM** (`sqlite-proxy`) для схем, міграцій і типізованих запитів; FTS5 для пошуку |
+| Відео | Власний плеєр на `HTMLVideoElement` + `hls.js`; локальні файли через asset-протокол Tauri (`convertFileSrc`); YouTube — IFrame Player API для онлайн або витягнутий потік |
+| Субтитри | власний парсер SRT/VTT/ASS → JSON cues `{start,end,text}`; токенізатор + фразові дієслова |
+| NLP | `wink-lemmatizer` (лематизація), список фразових дієслів, частотні/CEFR-списки (NGSL/NAWL, CEFR-J — **перевірити ліцензії**, Oxford 3000/5000 — лише якщо ліцензія дозволяє) |
+| Офлайн-словник | Kaikki.org (витяг Wiktionary) → передзібраний SQLite (~40 МБ), завантажується при першому запуску |
+| Інтервальне повторення | `ts-fsrs` |
+| Майндмапа | Cytoscape.js + `cytoscape-elk` (ієрархічний layout) |
+| 3D | three.js + `@react-three/fiber` + `@react-three/drei`, Draco GLB на базі Z-Anatomy (CC BY-SA 4.0 — атрибуція в «Про програму») |
+| Електроніка | CircuitJS1 (GPL-2.0, в iframe), `avr8js` + `@wokwi/elements` (MIT), `pcb-stackup`/Tracespace (Gerber), KiCanvas (KiCad) |
+| Редактор коду | CodeMirror 6 |
+| Markdown | `unified`/`remark` (конспекти `.md` з YAML front matter) |
+| Тести | Vitest (+ Testing Library), Playwright (e2e на Vite-сервері з мок-адаптером Tauri), `cargo test` |
+| Лінт/формат | Biome; `tsc --noEmit`; `cargo clippy`, `cargo fmt` |
+| Пакети | pnpm workspaces (+ Turborepo, коли пакетів стане багато) |
+
+### Нативні частини
+
+| Платформа | Що | Як |
+|---|---|---|
+| ПК | Завантаження YouTube/HLS, ремукс у `.mp4`, витяг субтитрів | sidecar-и `yt-dlp`, `ffmpeg` (`tauri-plugin-shell`, конфіг `externalBin`) |
+| ПК | Компіляція Arduino-скетчів офлайн | опційний sidecar `arduino-cli` → `.hex` для avr8js |
+| ПК | Таймер синхронізації | Rust-задача (tokio interval) поки додаток відкритий + при старті/закритті |
+| Android | YouTube (пошук, потоки, доріжки субтитрів) | Kotlin-плагін `tauri-plugin-media` з **NewPipeExtractor** |
+| Android | Фонове завантаження + ремукс HLS → `.mp4` | WorkManager + ремукс (FFmpegKit офіційно знятий з підтримки у 2025 → брати підтримуваний форк або Media3 Transformer; **перевірити на старті етапу**) |
+| Android | Синхронізація раз на годину у фоні | Етап 1: при старті/resume/pause + щогодини поки відкрито. Пізніше: WorkManager (`NetworkType.CONNECTED`) у Kotlin, який читає ту саму SQLite |
+| Android | Компіляція Arduino | онлайн-компілятор (Wokwi Hexi API) або `arduino-cli` на ПК у домашній мережі; офлайн — бібліотека передкомпільованих `.hex` уроків |
+| Обидві | Секрети (ключ GAS, ключ Gemini) | системне сховище: `keyring` (ПК) / Android Keystore — через `tauri-plugin-stronghold` або власну команду |
+
+### Хмара (без власного сервера)
+
+| Компонент | Технологія |
+|---|---|
+| Конектор синхронізації | Google Apps Script Web App (`services/gas-connector`, TypeScript + `clasp`) |
+| Структуровані дані | Google Sheets (по аркушу на таблицю) |
+| Файли | Google Drive: `/StudyApp/Notes/*.md`, `/StudyApp/Mindmaps/*.json`, `/StudyApp/Circuits/`, `/StudyApp/Backups/` |
+| Метадані медіа | TMDB API (фільми/серіали), AniList GraphQL (аніме) |
+| Субтитри | каскад: Wyzie Subs → SubDL → OpenSubtitles REST (ключі — в налаштуваннях) |
+| ШІ | Gemini API (через `AiProvider`) |
+
+---
+
+## 3. Структура репозиторію
+
+```
+Study-app/
+├── AGENTS.md                    # правила для агентів (читати першим)
+├── CLAUDE.md                    # → вказує на AGENTS.md
+├── docs/                        # архітектура, дизайн-система, екрани, роадмап, ADR
+│   └── adr/                     # рішення: 0001-tauri.md, 0002-sync-gas.md …
+├── design/
+│   ├── tokens/tokens.css        # дизайн-токени (джерело правди)
+│   └── reference/               # макети Stitch (HTML) + скріншоти + оригінальна дизайн-система
+├── apps/
+│   └── app/                     # ЄДИНИЙ застосунок Tauri (Windows, Linux, Android)
+│       ├── src/                 # фронтенд (React)
+│       │   ├── app/             # bootstrap, роутер, провайдери, AppShell
+│       │   ├── routes/          # файлові маршрути TanStack Router (тонкі: склеюють фічі)
+│       │   ├── features/        # вертикальні модулі (див. нижче)
+│       │   ├── platform/        # адаптери до Tauri: db, fs, media, sync, secrets (+ mock для тестів/браузера)
+│       │   └── shared/          # хуки, утиліти, i18n-рядки (uk)
+│       └── src-tauri/
+│           ├── src/             # Rust: команди, sync-таймер, sidecar-оркестрація, HLC
+│           ├── migrations/      # SQL-міграції (генеруються з Drizzle)
+│           ├── capabilities/    # дозволи Tauri
+│           ├── binaries/        # sidecar-и yt-dlp/ffmpeg (не комітити — завантажує скрипт)
+│           └── gen/android/     # згенерований Android-проєкт
+├── packages/
+│   ├── ui/                      # дизайн-система: токени, примітиви, shell-и, layout-класи, Sheet
+│   ├── core/                    # чиста доменна логіка (без React/Tauri): субтитри, токенізація,
+│   │                            #   лематизація, CEFR-аналіз, FSRS-обгортка, W3C-якорі виділень,
+│   │                            #   розблокування майндмапи, HLC
+│   ├── db/                      # Drizzle-схема, міграції, репозиторії, FTS
+│   ├── sync/                    # протокол синхронізації (типи + zod), клієнт outbox/pull, LWW
+│   ├── ai/                      # AiProvider, промпти, черга офлайн-запитів, zod-схеми відповідей
+│   └── media-sources/           # інтерфейс SourceProvider + вбудовані: local, url, youtube, jellyfin; субтитри-провайдери; TMDB/AniList
+├── sandboxes/                   # ізольовані веб-бандли, що вантажаться в iframe
+│   ├── circuitjs/               # CircuitJS1 + міст postMessage
+│   ├── avr/                     # avr8js + @wokwi/elements + міст
+│   ├── gerber/                  # pcb-stackup
+│   └── ai-demo/                 # рантайм для ШІ-згенерованих HTML/JS-демо
+├── plugins/
+│   └── tauri-plugin-media/      # Kotlin (Android) + Rust: NewPipeExtractor, завантаження, ремукс, WorkManager
+├── services/
+│   └── gas-connector/           # Google Apps Script: doPost, upsert/pull, Drive-файли, onEdit-тригер
+└── scripts/                     # завантаження sidecar-ів, збірка словника Kaikki, генерація GLB
+```
+
+### Модулі фронтенду (`apps/app/src/features/`)
+
+| Фіча | Відповідає за | Екрани |
+|---|---|---|
+| `home` | дашборд, розклад, статистика, ціль дня | `/` |
+| `catalog` | пошук медіа (TMDB/AniList/YouTube/локальні), деталі, аналіз серії до перегляду | `/lang/catalog`, `/lang/media/:id` |
+| `player` | плеєр, субтитри, жести/хоткеї, автопауза, shadowing | `/lang/watch/:id` |
+| `word-inspector` | інспектор слова, словник Kaikki, ШІ-переклад у контексті | панель у плеєрі/уроці |
+| `vocab` | словник, картки, фільтри, CEFR-профіль | `/lang/vocab` |
+| `review` | FSRS-сесія | `/lang/review` |
+| `downloads` | черга завантажень, офлайн-медіа | `/lang/downloads` |
+| `courses` | курси, план, діагностика, контроль, слабкі місця (LearnHarness) | `/learn…` |
+| `lesson` | урок: читалка блоків, виділення, конспект, ШІ-питання, ШІ-демо | `/learn/:c/lesson/:l` |
+| `mindmap` | граф курсу, розблокування, свіжість 1-2-3 | вкладка + `/learn/:c/mindmap` |
+| `body` | 3D-тіло, системи, X-Ray, прогрес | `/learn/health/body` |
+| `lab` | симулятори, мультиметр, код, автоперевірка | `/lab…` |
+| `sync` | статус, журнал, «Синхронізувати зараз», конфлікти | індикатор + налаштування |
+| `settings` | налаштування, ключі, джерела/аддони | `/settings` |
+
+Правило залежностей: `routes → features → (packages/ui, packages/core, packages/db, packages/sync, packages/ai, packages/media-sources) → platform`. Фічі **не імпортують одна одну напряму** — спільне виноситься в `packages/*` або спілкується через події/маршрути. `packages/core` не залежить ні від чого платформного.
+
+---
+
+## 4. Модель даних (SQLite)
+
+Кожна **синхронізована** таблиця має службові колонки:
+
+| Колонка | Тип | Призначення |
+|---|---|---|
+| `id` | TEXT | UUIDv7 |
+| `created_at` | INTEGER | мс UTC |
+| `updated_at` | INTEGER | мс UTC (для людей і сортування) |
+| `rev` | TEXT | HLC `"<ms>-<counter>-<deviceId>"` — порівнюється для LWW |
+| `device_id` | TEXT | хто останній змінив (`pc-win`, `android-13`…) |
+| `is_deleted` | INTEGER | м'яке видалення (tombstone) |
+
+Тригер/репозиторій при кожному записі оновлює `rev` і кладе рядок в `sync_outbox`.
+
+### Таблиці (основні)
+
+**Медіа і мови**
+- `media` — `kind` (movie / series / anime / youtube / local / url), `tmdb_id`, `anilist_id`, `youtube_id`, `title`, `poster_url`, `year`.
+- `media_episode` — `media_id`, `season`, `number`, `title`, `duration_ms`.
+- `media_progress` — `episode_id`, `position_ms`, `finished`, `last_watched_at`.
+- `subtitle_track` — `episode_id`, `lang`, `source` (wyzie/subdl/opensubtitles/embedded/whisper/manual), `offset_ms`, `file_ref` (відносний шлях до `.json` cues).
+- `episode_analysis` — `episode_id`, `known_pct`, `cefr_range`, `top_new_words` (JSON) — кеш, можна перерахувати.
+- `vocab_word` — `lemma`, `pos`, `cefr`, `freq_rank`, `status` (unknown / learning / known / ignored), `is_phrase`.
+- `vocab_context` — `word_id`, `surface` (як було в тексті: `caught`), `sentence`, `translation`, `episode_id`, `start_ms`, `end_ms`, `frame_ref`, `audio_ref`.
+- `srs_card` — `word_id`, поля FSRS (`due`, `stability`, `difficulty`, `elapsed_days`, `scheduled_days`, `reps`, `lapses`, `state`, `last_review`).
+- `srs_review_log` — **append-only**: `card_id`, `rating`, `reviewed_at`, знімок полів FSRS.
+
+**Курси та уроки**
+- `course` — `title`, `subject`, `kind` (generic / health / electronics / language-grammar), `plan_json` (роудмап від ШІ).
+- `lesson` — `course_id`, `number`, `title`, `source_url`, `content_ref` (`.md`/HTML у файлах), `block_count`.
+- `lesson_progress` — `lesson_id`, `read_cursor`, `max_read_block`, `status` (locked / available / reading / mastered), `pre_score`, `mastery_score`.
+- `highlight` — W3C Web Annotation: `lesson_id`, `lesson_number`, `source`, `block_id`, `exact`, `prefix`, `suffix`, `start`, `end`.
+- `annotation_item` — `highlight_id`, `kind` (note / question / ai_answer), `body`.
+- `mindmap_node` — `course_id`, `lesson_id`, `parent_id`, `label`, `kind` (system / lesson / concept / note), `unlock_at_block`, `unlocked_at`, `highlight_id?`.
+- `mindmap_edge` — `source_id`, `target_id`, `kind`.
+- `knowledge_gap` — `course_id`, `lesson_id`, `topic`, `evidence`, `resolved_at`.
+- `assessment_attempt` — **append-only**: `course_id`, `lesson_id?`, `kind` (pre / mastery), `score`, `answers_json`.
+
+**Тіло та лабораторія**
+- `body_progress` — `structure_id` (стабільний ID мешу: `endo_thyroid`, `cardio_heart`…), `system_id`, `percent`, `mastery_passed`.
+- `circuit` — `title`, `engine` (circuitjs / avr / gerber), `data_ref`, `sketch`, `task_json`.
+- `lab_attempt` — **append-only**: `circuit_id`, `passed`, `measurements_json`.
+
+**Активність**
+- `study_session` — `planned_at`, `track`, `title`, `duration_min`, `status` (scheduled / due / completed).
+- `activity_log` — **append-only**: `kind`, `minutes`, `ref_id` (для барчарту, стріку, ціли дня).
+
+**Локальні (не синхронізуються)**
+- `local_file` — шлях до завантаженого відео/субтитрів на цьому пристрої, розмір, статус завантаження.
+- `sync_outbox` — `table`, `row_id`, `rev`, `op`.
+- `sync_state` — `channel`, `cursor` (останній `server_seq`), `last_sync_at`, `last_error`.
+- `settings`, `dictionary_*` (Kaikki, CEFR — read-only довідники), FTS5-таблиці (`fts_notes`, `fts_vocab`, `fts_lessons`).
+
+Довгі тексти (уроки, конспекти) зберігаються **файлами** (`.md` з YAML front matter: `id`, `lesson_id`, `rev`) у каталозі даних додатку, а в БД — посилання й FTS-індекс.
+
+---
+
+## 5. Синхронізація
+
+### Канал 1 — рядки (Google Sheets через GAS)
+
+```
+Пристрій                                        GAS Web App (doPost)
+  │  POST {apiKey, deviceId, cursor,              │
+  │        changes:[{table,id,rev,row}] ≤ 500}     │
+  │ ─────────────────────────────────────────────▶ │ LockService.getScriptLock()
+  │                                                │ для кожної зміни:
+  │                                                │   append-only таблиця → appendRow
+  │                                                │   інакше → upsert, якщо rev новіший (LWW)
+  │                                                │   рядку присвоюється server_seq++
+  │  ◀───────────────────────────────────────────── │ відповідь: {changes з server_seq > cursor
+  │     {accepted, changes:[…], cursor}            │            і device_id ≠ мій, cursor}
+  │ застосувати зміни (LWW за rev), зберегти cursor
+```
+
+- **Курсор — `server_seq`, а не час пристрою**: монотонний лічильник, який присвоює скрипт. Годинники пристроїв не впливають на те, що «пропустили».
+- **LWW за `rev` (HLC)** для звичайних таблиць; **append-only** таблиці (`srs_review_log`, `assessment_attempt`, `lab_attempt`, `activity_log`) тільки дописуються. Поточний стан FSRS-картки — LWW, але при конфлікті можна перерахувати з логів.
+- Ключ API — **у тілі запиту** (GAS не дає читати заголовки в `doPost`). URL веб-додатку + ключ — у системному сховищі секретів.
+- Ручні правки в Google Sheets з ПК: `onEdit`-тригер оновлює `rev`/`server_seq` відредагованого рядка, тож пристрої отримають зміну.
+- Ліміти GAS: 6 хв на виконання, ~50 МБ на запит, 10 млн клітинок на таблицю → батчі ≤ 500 рядків; логи повторень архівуються в окрему таблицю на рік.
+- Розклад: ПК — кожні 60 хв поки відкрито + при старті/закритті; Android — при старті/resume/pause + щогодини поки відкрито (WorkManager — пізніше); кнопка «Синхронізувати зараз».
+
+### Канал 1б — файли нотаток (Google Drive через GAS)
+
+`.md`-конспекти, JSON майндмап, схеми: окремі дії `files.list(since)` / `files.put` / `files.get` (base64, ≤ ~10 МБ). Конфлікт (обидві сторони змінили після спільного `rev`) — зберігаються обидві версії, друга як `<name>.conflict-<device>.md`, у UI з'являється бейдж «Конфлікт».
+
+### Канал 2 — важкі файли (Syncthing)
+
+Каталог `media/` додатку (відео + `.json` субтитри + кадри) — спільна папка Syncthing між ПК і телефоном. Додаток лише сканує каталог і зіставляє файли з `media_episode` за маніфестом `<episode_id>.manifest.json` поруч із відео.
+
+---
+
+## 6. Медіа-конвеєр
+
+```
+Каталог (TMDB / AniList / YouTube / локальні / URL / аддон-провайдери)
+   └─▶ SourceProvider.resolve(episode) → {streamUrl | filePath, type: hls|mp4|youtube}
+         └─▶ Плеєр (HTMLVideoElement + hls.js) ── currentTime ──▶ SubtitleEngine
+Субтитри: embedded / YouTube-доріжки / Wyzie → SubDL → OpenSubtitles / WhisperX (резерв, на ПК)
+   └─▶ парсер → cues JSON → токенізація → лематизація → статуси слів з vocab_word
+Завантаження: ПК — yt-dlp/ffmpeg sidecar; Android — tauri-plugin-media (WorkManager)
+   └─▶ media/<episode_id>.mp4 + <episode_id>.<lang>.json + manifest → Syncthing
+```
+
+- `SourceProvider` — інтерфейс у `packages/media-sources`: `search`, `listEpisodes`, `resolve`, `subtitles?`. Вбудовані провайдери — тільки легальні джерела. Сторонні — аддони (JSON-маніфест + URL), що їх додає користувач; у репозиторій такі не комітимо.
+- Синхронізація субтитрів: `SubtitleEngine` тримає індекс cue за `currentTime` (бінарний пошук), підтримує `offset_ms` (ручне зміщення ±).
+- Аналіз серії: `core/analysis` рахує % лем, що мають статус known, CEFR-розподіл і топ-N невідомих за частотою в серії.
+
+---
+
+## 7. ШІ (`packages/ai`)
+
+- `AiProvider` інтерфейс: `complete(prompt, schema)` → валідована zod-відповідь. Реалізація за замовчуванням — Gemini (модель в налаштуваннях). Виклик іде через Rust-команду (ключ не потрапляє у фронтенд-логи).
+- Завдання: переклад у контексті + пояснення фразових дієслів/сленгу; відповідь на питання до виділеного; вхідна діагностика (5–8 питань); генерація плану курсу (JSON-роудмап → `course.plan_json` + `mindmap_node`); виявлення `knowledge_gaps`; mastery-тести; генерація ШІ-демо (HTML+CSS+JS).
+- Офлайн: запит кладеться в чергу `ai_queue`, результат підтягується, коли з'явиться мережа; UI показує «очікує мережі».
+- Кешування відповідей за хешем (prompt + context) — не платити двічі за те саме слово в тому самому реченні.
+
+---
+
+## 8. Ізольовані веб-модулі (sandboxes)
+
+Симулятори та ШІ-демо працюють в `<iframe sandbox="allow-scripts">` **без** `allow-same-origin`, зі строгим CSP (без мережі для ШІ-демо). Обмін — тільки `postMessage` з типізованими повідомленнями (zod) через `packages/core/bridge`:
+
+- `sim.load(circuit)`, `sim.run()`, `sim.measure(node)` → `{voltage, current}`; `avr.loadHex(hex)`, `avr.pinLog()` — для автоперевірки завдань.
+- `demo.render(html)`, `demo.result(score)` — для ШІ-демо з практичними завданнями.
+
+Бандли збираються Vite-ом у `sandboxes/*/dist` і вбудовуються в ресурси додатку (працюють офлайн).
+
+---
+
+## 9. Безпека і приватність
+
+- Секрети (ключ GAS, Gemini, TMDB, субтитри) — тільки системне сховище; ніколи в SQLite, логах чи синхронізації.
+- Tauri capabilities: мінімальні дозволи на вікно; shell — лише конкретні sidecar-и з фіксованими аргументами; fs — лише каталог даних додатку + обрані користувачем папки.
+- Весь вміст ззовні (субтитри, сторінки, ШІ-HTML) — недовірений: санітизація HTML уроків (DOMPurify), ШІ-демо лише в пісочниці.
+- APK підписується власним keystore (зберігати поза репозиторієм).
+
+---
+
+## 10. Ризики / перевірити на початку відповідних етапів
+
+| Ризик | Що зробити |
+|---|---|
+| Відтворення HLS/кодеків у WebView: WebKitGTK на Linux потребує GStreamer-плагінів; Android WebView — MSE для hls.js | Spike на етапі 1 на обох платформах |
+| Asset-протокол Tauri і перемотування великих `.mp4` (Range-запити) | Spike; запасний варіант — локальний HTTP-стрімер у Rust |
+| FFmpegKit знятий з підтримки | Обрати форк / Media3 Transformer / власне склеювання сегментів |
+| YouTube-екстрактори ламаються при змінах YouTube | Оновлюваний sidecar `yt-dlp`; NewPipeExtractor — версія в одному місці, легко оновити |
+| Ліцензії частотних/CEFR-списків (Oxford) | Почати з NGSL/CEFR-J, Oxford — тільки за дозволом |
+| CircuitJS1 — GPL-2.0 | Для особистого використання ок; при публікації — врахувати копілефт |
+| Розміри: словник ~40 МБ, GLB ~8–15 МБ | Завантажувати при першому запуску, не в APK |

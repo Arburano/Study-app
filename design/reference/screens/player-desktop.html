@@ -1,0 +1,415 @@
+<!DOCTYPE html><html lang="uk" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Плеєр (ПК) — Lexis Cinema</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E5E2E1',
+        'word-learning': '#FABC4D',
+        'word-unknown': '#71B0EC',
+        'light-primary': '#1C1B1B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E5E2E1',
+        'light-on-primary-container': '#1C1B1B',
+        'light-secondary': '#474646',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBE7E7',
+        'light-on-secondary-container': '#1C1B1B',
+        'light-tertiary': '#5F5E5E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EBE7E7',
+        'light-on-tertiary-container': '#1C1B1B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F8',
+        'light-on-background': '#1C1B1B',
+        'light-surface': '#FCF9F8',
+        'light-surface-dim': '#DCD9D9',
+        'light-surface-bright': '#FCF9F8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F2',
+        'light-surface-container': '#F0EDEC',
+        'light-surface-container-high': '#EBE7E7',
+        'light-surface-container-highest': '#E5E2E1',
+        'light-on-surface': '#1C1B1B',
+        'light-surface-variant': '#EBE7E7',
+        'light-on-surface-variant': '#474646',
+        'light-outline': '#787776',
+        'light-outline-variant': '#D4D2D0',
+        'light-inverse-surface': '#313030',
+        'light-inverse-on-surface': '#F3F0EF',
+        'light-inverse-primary': '#E5E2E1',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#E5E2E1',
+        'dark-on-primary': '#141414',
+        'dark-primary-container': '#353534',
+        'dark-on-primary-container': '#E5E2E1',
+        'dark-secondary': '#B8B6B5',
+        'dark-on-secondary': '#141414',
+        'dark-secondary-container': '#2A2A2A',
+        'dark-on-secondary-container': '#E5E2E1',
+        'dark-tertiary': '#9E9E9E',
+        'dark-on-tertiary': '#141414',
+        'dark-tertiary-container': '#2A2A2A',
+        'dark-on-tertiary-container': '#E5E2E1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131313',
+        'dark-on-background': '#E5E2E1',
+        'dark-surface': '#131313',
+        'dark-surface-dim': '#131313',
+        'dark-surface-bright': '#393939',
+        'dark-surface-container-lowest': '#0E0E0E',
+        'dark-surface-container-low': '#1C1B1B',
+        'dark-surface-container': '#201F1F',
+        'dark-surface-container-high': '#2A2A2A',
+        'dark-surface-container-highest': '#353534',
+        'dark-on-surface': '#E5E2E1',
+        'dark-surface-variant': '#2A2A2A',
+        'dark-on-surface-variant': '#9E9E9E',
+        'dark-outline': '#787776',
+        'dark-outline-variant': '#2E2E2E',
+        'dark-inverse-surface': '#E5E2E1',
+        'dark-inverse-on-surface': '#313030',
+        'dark-inverse-primary': '#1C1B1B',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"PT Sans"', 'sans-serif'],
+        'body': ['"PT Sans"', 'sans-serif'],
+        'label': ['"PT Mono"', 'sans-serif'],
+        'mono': ['"PT Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&amp;family=PT+Mono:wght@400&amp;family=PT+Sans:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-[260px_1fr] bg-light-surface dark:bg-dark-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Navigation Sidebar -->
+    <aside class="hidden lg:flex min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex-col justify-between gap-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand -->
+        <div class="flex items-center justify-between px-gutter-sm py-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-lg text-accent" aria-hidden="true">movie_edit</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Lexis Cinema</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">B1</span>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Головна навігація" class="flex flex-col gap-gutter-xs">
+          <a href="#" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_circle</span>
+            <span data-design-text-token="label-lg" class="font-body text-label-lg">Плеєр</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu_book</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Словник</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">142</span>
+          </a>
+          <a href="#" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">neurology</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">Повторення FSRS</span>
+            </span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-light-primary dark:text-dark-primary">18</span>
+          </a>
+        </nav>
+
+        <!-- Pre-watch Series Analysis -->
+        <section class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant px-gutter-sm">АНАЛІЗ СЕРІЇ</span>
+          <div class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-sm">
+            <div class="flex items-baseline justify-between">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Відомі слова</span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md tabular-nums text-light-primary dark:text-dark-primary">88%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+              <div class="w-11/12 h-full bg-accent rounded-full"></div>
+            </div>
+            <div class="flex items-center justify-between pt-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">СКЛАДНІСТЬ</span>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-secondary dark:text-dark-secondary">B1–B2</span>
+            </div>
+          </div>
+
+          <!-- Top New Words in Episode -->
+          <div class="flex flex-col gap-gutter-xs px-gutter-sm pt-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">ТОП-15 НОВИХ СЛІВ</span>
+            <ul class="flex flex-col gap-gutter-xs">
+              <li class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-secondary dark:text-dark-secondary">reluctant</span>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">B2 · 6×</span>
+              </li>
+              <li class="flex items-center justify-between py-gutter-xs border-b border-light-outline-variant dark:border-dark-outline-variant">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-secondary dark:text-dark-secondary">suspect</span>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">B1 · 9×</span>
+              </li>
+              <li class="flex items-center justify-between py-gutter-xs">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-primary dark:text-dark-primary">figure out</span>
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">B1 · 4×</span>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- Vocabulary Profile Footer -->
+      <div class="pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant px-gutter-sm flex items-center justify-between">
+        <div class="flex flex-col">
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">ПРОФІЛЬ СЛОВНИКА</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md tabular-nums text-light-on-surface dark:text-dark-on-surface">3,420 відомих лем</span>
+        </div>
+        <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">tune</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-md bg-light-surface dark:bg-dark-surface">
+        <div class="flex items-baseline gap-gutter-md min-w-0">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface truncate">
+            Nightfall in Oslo — S01E03
+          </h1>
+          <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+            00:14:22 / 42:18
+          </span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- COMPONENT: chip-with-icon -->
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary border border-accent">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">pause_circle</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm">АВТОПАУЗА: УВІМК</span>
+          </button>
+
+          <!-- COMPONENT: tabs-horizontal -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+            <div role="tablist" aria-label="Режим перегляду" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+              <button role="tab" aria-selected="true" class="px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm">ПЕРЕГЛЯД</span>
+              </button>
+              <button role="tab" aria-selected="false" class="px-gutter-sm py-gutter-xs rounded-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm">SHADOWING</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Player + Word Inspector Split Grid -->
+      <main class="flex-1 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-gutter-lg p-gutter-lg items-start">
+        <!-- Left Column: Video & Clickable Subtitles -->
+        <div class="flex flex-col gap-gutter-md min-w-0">
+          <!-- Video Frame -->
+          <section class="rounded-md overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+            <div class="relative aspect-video bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrALgZyBhX6YSJJKnckI6iDrNYcm3RedlQChiKjceB-iXZtwz3MfwBWMzUmezvhjfVRWgS1Sac2xwQp4nM1gEUXnf9m-d0XrrNiFfNLavb3OHkzsCXsFud6Eu1ZDYNr2aTFgspu4FBx6_i3w2ykXngdZ_6UmBUdUtOzo_RQv2SAi-4AQ27YKmSDQ8pTdqS8cuPg_ok1NKTv3pVBaHL2XDZDbHimHlz5z8u_hah34_sRe9JwpE30k8-8DwA2n5uNt" alt="Кадр із серіалу: детектив біля дощового вікна ввечері" class="w-full h-full object-cover">
+              <!-- Subtle bottom gradient scrim for video controls -->
+              <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-dark-surface-container-lowest via-dark-surface-container-lowest/70 to-transparent flex flex-col justify-end p-gutter-md gap-gutter-sm">
+                <!-- Progress Bar -->
+                <div class="w-full h-1.5 rounded-full bg-dark-surface-container-highest overflow-hidden">
+                  <div class="w-1/3 h-full bg-accent rounded-full"></div>
+                </div>
+                <!-- Controls Row -->
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <button type="button" aria-label="Відтворити або пауза" class="inline-flex items-center justify-center w-9 h-9 rounded bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant hover:border-accent">
+                      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">play_arrow</span>
+                    </button>
+                    <button type="button" aria-label="Повторити попередню фразу" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant hover:border-accent">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">replay_5</span>
+                      <span data-design-text-token="label-sm" class="font-mono text-label-sm">ПОВТОРИТИ</span>
+                    </button>
+                    <span data-design-text-token="label-sm" class="font-mono text-label-sm tabular-nums text-dark-on-surface-variant">ПАУЗА · 00:14:22</span>
+                  </div>
+                  <div class="flex items-center gap-gutter-sm">
+                    <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">EN + UK</span>
+                    <button type="button" aria-label="На весь екран" class="inline-flex items-center justify-center w-8 h-8 rounded text-dark-on-surface-variant hover:text-dark-on-surface">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">fullscreen</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Interactive Tokenized Subtitles Card -->
+          <section class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                КЛІКАБЕЛЬНІ СУБТИТРИ · НАТИСНІТЬ НА БУДЬ-ЯКЕ СЛОВО
+              </span>
+              <div class="flex items-center gap-gutter-md">
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-dark-on-surface"></span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">Відоме</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-word-learning"></span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">Вивчається</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="w-2 h-2 rounded-full bg-word-unknown"></span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm text-dark-on-surface-variant">Нове</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Tokenized English Subtitle Line -->
+            <p class="font-body text-title-lg leading-relaxed flex flex-wrap items-baseline gap-x-gutter-sm gap-y-gutter-xs">
+              <button type="button" class="text-light-on-surface dark:text-dark-on-surface hover:text-accent transition-colors duration-state-change">We</button>
+              <button type="button" class="px-gutter-xs py-gutter-xs rounded-sm bg-dark-surface-container-highest border border-word-learning text-word-learning font-bold">caught</button>
+              <button type="button" class="text-light-on-surface dark:text-dark-on-surface hover:text-accent">the</button>
+              <button type="button" class="text-word-unknown underline decoration-word-unknown underline-offset-4 hover:opacity-80">suspect</button>
+              <button type="button" class="text-light-on-surface dark:text-dark-on-surface hover:text-accent">before</button>
+              <button type="button" class="text-light-on-surface dark:text-dark-on-surface hover:text-accent">he</button>
+              <button type="button" class="text-light-on-surface dark:text-dark-on-surface hover:text-accent">could</button>
+              <button type="button" class="text-word-learning hover:opacity-80">figure out</button>
+              <button type="button" class="text-light-on-surface dark:text-dark-on-surface hover:text-accent">our</button>
+              <button type="button" class="text-light-on-surface dark:text-dark-on-surface hover:text-accent">plan,</button>
+              <button type="button" class="text-light-on-surface dark:text-dark-on-surface hover:text-accent">though</button>
+              <button type="button" class="text-light-on-surface dark:text-dark-on-surface hover:text-accent">he</button>
+              <button type="button" class="text-light-on-surface dark:text-dark-on-surface hover:text-accent">seemed</button>
+              <button type="button" class="text-word-unknown underline decoration-word-unknown underline-offset-4 hover:opacity-80">reluctant.</button>
+            </p>
+
+            <!-- Ukrainian Context Translation -->
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant border-t border-light-outline-variant dark:border-dark-outline-variant pt-gutter-sm">
+              Ми схопили підозрюваного, перш ніж він зміг розгадати наш план, хоча він здавався нерішучим.
+            </p>
+          </section>
+        </div>
+
+        <!-- Right Column: Contextual Word Inspector -->
+        <aside class="rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-primary dark:text-dark-primary">ІНСПЕКТОР СЛОВА · ПАУЗА</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">B1 · OXFORD 3000</span>
+          </div>
+
+          <!-- Lemma Header -->
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-baseline gap-gutter-sm">
+                <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">catch</h2>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface-variant dark:text-dark-on-surface-variant">/kætʃ/</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-primary dark:text-dark-primary">
+                caught → catch · Неправильне дієслово (Past Simple)
+              </span>
+            </div>
+
+            <!-- COMPONENT: button-icon -->
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Озвучити слово" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:border-accent hover:text-accent shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">volume_up</span>
+            </button>
+          </div>
+
+          <!-- Context Translation (LLM / DeepL) -->
+          <div class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-secondary dark:text-dark-secondary">ПЕРЕКЛАД У КОНТЕКСТІ РЕЧЕННЯ</span>
+            <p data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface dark:text-dark-on-surface">
+              спіймати, схопити (про підозрюваного)
+            </p>
+          </div>
+
+          <!-- Base Definition -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">БАЗОВІ ЗНАЧЕННЯ · WIKTIONARY</span>
+            <ul class="flex flex-col gap-gutter-xs text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <li>1. ловити, спіймати (catch — caught — caught)</li>
+              <li>2. встигнути (на потяг), вловити думку</li>
+            </ul>
+          </div>
+
+          <!-- Primary Action: + В словник -->
+          <div class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+            <!-- COMPONENT: button-with-icon -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 active:scale-95 transition-transform duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_add</span>
+              <span data-design-text-token="label-lg" class="font-body text-label-lg">+ В словник</span>
+            </button>
+            <p data-design-text-token="label-sm" class="font-mono text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-center">
+              Збереже слово, речення, кадр і таймкод 00:14:22
+            </p>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

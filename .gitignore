@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+.env
+.env.*
+*.keystore
+*.jks
+apps/app/src-tauri/binaries/
+apps/app/src-tauri/gen/android/app/build/
+.DS_Store
