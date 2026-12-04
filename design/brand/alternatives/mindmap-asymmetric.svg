@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<title>Study App</title>
+<rect x="64" y="64" width="896" height="896" rx="224" fill="#131313"/>
+<rect x="66" y="66" width="892" height="892" rx="222" fill="none" stroke="#2E2E2E" stroke-width="4"/>
+<line x1="470" y1="540" x2="426.6" y2="293.8" stroke="#E5E2E1" stroke-width="34" stroke-linecap="round"/>
+<line x1="470" y1="540" x2="741.9" y2="413.2" stroke="#E5E2E1" stroke-width="34" stroke-linecap="round"/>
+<line x1="470" y1="540" x2="646.8" y2="716.8" stroke="#E5E2E1" stroke-width="34" stroke-linecap="round"/>
+<line x1="470" y1="540" x2="286.1" y2="694.3" stroke="#E5E2E1" stroke-width="34" stroke-linecap="round"/>
+<line x1="470" y1="540" x2="225.3" y2="425.9" stroke="#E5E2E1" stroke-width="34" stroke-linecap="round"/>
+<line x1="741.9" y1="413.2" x2="781.9" y2="603.2" stroke="#E5E2E1" stroke-width="26" stroke-linecap="round" opacity="0.55"/>
+<circle cx="781.9" cy="603.2" r="34" fill="#131313" stroke="#E5E2E1" stroke-width="28" opacity="0.55"/>
+<circle cx="426.6" cy="293.8" r="56" fill="#131313" stroke="#E5E2E1" stroke-width="38"/>
+<circle cx="741.9" cy="413.2" r="64" fill="#131313" stroke="#FABC4D" stroke-width="38"/>
+<circle cx="646.8" cy="716.8" r="52" fill="#131313" stroke="#E5E2E1" stroke-width="38"/>
+<circle cx="286.1" cy="694.3" r="50" fill="#131313" stroke="#E5E2E1" stroke-width="38"/>
+<circle cx="225.3" cy="425.9" r="58" fill="#131313" stroke="#71B0EC" stroke-width="38"/>
+<circle cx="470" cy="540" r="100" fill="#131313" stroke="#E5E2E1" stroke-width="42"/>
+<circle cx="470" cy="540" r="38" fill="#E5E2E1"/>
+</svg>

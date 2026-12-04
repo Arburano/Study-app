@@ -36,7 +36,12 @@ export function AppLayout() {
 
   return (
     <AppShell
-      brand={t("app.name")}
+      brand={
+        <span className="flex items-center gap-2">
+          <img src="/favicon.svg" alt="" className="size-7" />
+          {t("app.name")}
+        </span>
+      }
       brandBadge={t("app.sectionHub")}
       items={items}
       footerItems={footerItems}
