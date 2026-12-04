@@ -1,11 +1,29 @@
-//! Нативне ядро Study App. Тут живуть Tauri-команди (БД, синхронізація, sidecar-и),
-//! які фронтенд викликає тільки через `apps/app/src/platform/`.
+//! Нативне ядро Study App. Тут живуть Tauri-команди (БД, секрети, згодом — синхронізація,
+//! sidecar-и), які фронтенд викликає тільки через `apps/app/src/platform/`.
+
+mod db;
+mod secrets;
+
+use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         // Налаштування інтерфейсу (мова, тема) — файл settings.json у app_data_dir.
         .plugin(tauri_plugin_store::Builder::default().build())
+        .setup(|app| {
+            let dir = app.path().app_data_dir()?;
+            std::fs::create_dir_all(&dir)?;
+            app.manage(db::Db::open(&dir.join("study.sqlite"))?);
+            app.manage(secrets::Secrets::new(dir.join("secrets.json")));
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            db::db_execute,
+            db::db_batch,
+            secrets::secret_get,
+            secrets::secret_set
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Study App");
 }
