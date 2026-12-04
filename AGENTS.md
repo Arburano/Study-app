@@ -10,14 +10,14 @@
 
 ## Документація — джерело правди
 
-| Що | Де |
-|---|---|
-| Стек, структура, модель даних, синхронізація, безпека | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
-| Дизайн-система, layout-класи, shell-и, жести, хоткеї | [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md) |
-| Кожен екран у режимах ПК / телефон вертикально / горизонтально | [`docs/SCREENS.md`](docs/SCREENS.md) |
-| Етапи і чекліст | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
-| Токени (кольори, шрифти, відступи, радіуси, рух) | [`design/tokens/tokens.css`](design/tokens/tokens.css) |
-| Макети (HTML Stitch) і скріншоти | [`design/reference/`](design/reference) |
+| Що                                                             | Де                                                                       |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Стек, структура, модель даних, синхронізація, безпека          | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)                           |
+| Дизайн-система, layout-класи, shell-и, жести, хоткеї           | [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md)                         |
+| Кожен екран у режимах ПК / телефон вертикально / горизонтально | [`docs/SCREENS.md`](docs/SCREENS.md)                                     |
+| Етапи і чекліст                                                | [`docs/ROADMAP.md`](docs/ROADMAP.md)                                     |
+| Токени (кольори, шрифти, відступи, радіуси, рух)               | [`packages/ui/src/styles/tokens.css`](packages/ui/src/styles/tokens.css) |
+| Макети (HTML Stitch) і скріншоти                               | [`design/reference/`](design/reference)                                  |
 
 Якщо твоя зміна суперечить документу — спершу онови документ (або додай ADR у `docs/adr/`) і поясни чому, потім код.
 
@@ -62,7 +62,7 @@ services/gas-connector      Google Apps Script конектор (TypeScript + cl
 5. **Тимчасові панелі** (інспектор слова, деталі вузла/органу) — через `Sheet`: колонка (expanded) → side sheet (medium / landscape) → bottom sheet (compact). Шторка ніколи не перекриває відео повністю.
 6. **Дотик:** мін. зона натиску 44px при `pointer: coarse`; кожен жест має видимий кнопковий еквівалент. Хоткеї (`Keycap`) показуються лише при `pointer: fine`.
 7. **Безпечні зони:** враховуй `--safe-*` (Android edge-to-edge, виріз камери в landscape).
-8. **Мова UI — українська.** Англійська тільки в навчальному контенті. Тексти — у `shared/i18n/uk.ts`, не хардкодом у JSX. Метадані — `MetaLabel` (PT Mono UPPERCASE).
+8. **Мова UI обирається в налаштуваннях: українська (за замовчуванням) і англійська.** Жодного тексту хардкодом у JSX — тільки `t("ключ")`. Словники: `apps/app/src/shared/i18n/uk.ts` (еталон, задає тип `Messages`) і `en.ts` (той самий тип — TypeScript не дасть пропустити ключ). Новий рядок = ключ в обох файлах. Мова інтерфейсу ≠ мова навчального контенту (субтитри, леми) і ≠ мова перекладу в інспекторі слова (окреме налаштування). Метадані — `MetaLabel` (PT Mono UPPERCASE).
 9. **Стани:** кожен екран має `loading` (скелетони), `empty`, `offline`, `error`.
 10. **Продуктивність плеєра:** тап по слову → пауза + підсвітка ≤ 100 мс; не ререндерити весь рядок субтитрів на кожен `timeupdate`.
 
@@ -84,18 +84,26 @@ services/gas-connector      Google Apps Script конектор (TypeScript + cl
 
 ## Команди
 
-> Проєкт ще не ініціалізований (етап 0 у `docs/ROADMAP.md`). Коли з'являться скрипти, тримай цей розділ актуальним.
+Тримай цей розділ актуальним, коли додаєш скрипти.
 
 ```bash
 pnpm install
-pnpm dev:web          # фронтенд у браузері з mock-платформою
-pnpm tauri dev        # десктоп
+pnpm dev:web          # фронтенд у браузері з mock-платформою (http://localhost:1420)
+pnpm tauri dev        # десктоп-вікно (Linux: потрібні libwebkit2gtk-4.1-dev тощо)
+pnpm tauri android init   # один раз, потрібні Android SDK + NDK
 pnpm tauri android dev
 pnpm test             # vitest для всіх пакетів
-pnpm e2e -- --trace off
-pnpm lint             # biome + tsc --noEmit
+pnpm lint             # biome check + tsc для всіх пакетів
+pnpm build:web        # typecheck + vite build → apps/app/dist
 cargo clippy --manifest-path apps/app/src-tauri/Cargo.toml -- -D warnings
+
+# Скріншоти UI у трьох в'юпортах + помилки консолі (preview має бути запущений):
+pnpm --filter @study/app preview &
+pnpm screenshots                   # усі основні маршрути, OUT=artifacts/screens
+UI_LOCALE=en pnpm screenshots /settings
 ```
+
+Вітрина компонентів: маршрут `/dev/ui` (три панелі — перевірка ScreenShell у всіх режимах).
 
 ## Як працювати
 

@@ -8,3 +8,4 @@ target/
 apps/app/src-tauri/binaries/
 apps/app/src-tauri/gen/android/app/build/
 .DS_Store
+artifacts/

@@ -1,0 +1,170 @@
+/*
+ * Відображення токенів (tokens.css) у Tailwind v4.
+ * Стандартна палітра, тіні й шрифти Tailwind ВИМКНЕНІ — у компонентах доступні тільки токени.
+ */
+@theme inline {
+  --color-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+  --radius-*: initial;
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-bg: var(--c-bg);
+  --color-surface-lowest: var(--c-surface-lowest);
+  --color-surface-low: var(--c-surface-low);
+  --color-surface: var(--c-surface);
+  --color-surface-high: var(--c-surface-high);
+  --color-surface-highest: var(--c-surface-highest);
+  --color-surface-bright: var(--c-surface-bright);
+
+  --color-on-surface: var(--c-on-surface);
+  --color-on-surface-variant: var(--c-on-surface-variant);
+  --color-on-surface-muted: var(--c-on-surface-muted);
+  --color-on-primary: var(--c-on-primary);
+
+  --color-outline: var(--c-outline);
+  --color-outline-variant: var(--c-outline-variant);
+
+  --color-primary: var(--c-primary);
+  --color-primary-container: var(--c-primary-container);
+  --color-error: var(--c-error);
+  --color-error-container: var(--c-error-container);
+
+  --color-word-known: var(--c-word-known);
+  --color-word-learning: var(--c-word-learning);
+  --color-word-unknown: var(--c-word-unknown);
+  --color-fresh-1: var(--c-fresh-1);
+  --color-fresh-2: var(--c-fresh-2);
+  --color-fresh-3: var(--c-fresh-3);
+  --color-scrim: var(--c-scrim);
+
+  --font-display: var(--ff-display);
+  --font-ui: var(--ff-ui);
+  --font-mono: var(--ff-mono);
+
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-full: var(--r-full);
+
+  --spacing: 4px;
+  --breakpoint-*: initial;
+}
+
+/* ── Layout-класи (атрибут data-layout на <html>, ставить LayoutProvider) ── */
+@custom-variant compact (&:where([data-layout="compact"], [data-layout="compact"] *));
+@custom-variant landscape (
+  &:where([data-layout="compact-landscape"], [data-layout="compact-landscape"] *)
+);
+@custom-variant medium (&:where([data-layout="medium"], [data-layout="medium"] *));
+@custom-variant expanded (&:where([data-layout="expanded"], [data-layout="expanded"] *));
+/* phone = compact або compact-landscape */
+@custom-variant phone (&:where([data-layout^="compact"], [data-layout^="compact"] *));
+@custom-variant touch (@media (pointer: coarse));
+@custom-variant mouse (@media (pointer: fine));
+
+/* ── Типографіка: класи t-* ── */
+@utility t-display-lg {
+  font: var(--t-display-lg);
+  letter-spacing: -0.5px;
+}
+@utility t-display-lg-m {
+  font: var(--t-display-lg-m);
+  letter-spacing: -0.25px;
+}
+@utility t-headline-lg {
+  font: var(--t-headline-lg);
+  letter-spacing: -0.25px;
+}
+@utility t-headline-lg-m {
+  font: var(--t-headline-lg-m);
+}
+@utility t-headline-md {
+  font: var(--t-headline-md);
+}
+@utility t-title-lg {
+  font: var(--t-title-lg);
+}
+@utility t-title-md {
+  font: var(--t-title-md);
+}
+@utility t-body-lg {
+  font: var(--t-body-lg);
+}
+@utility t-body-md {
+  font: var(--t-body-md);
+}
+@utility t-label-lg {
+  font: var(--t-label-lg);
+  letter-spacing: 0.1px;
+}
+@utility t-label-sm {
+  font: var(--t-label-sm);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+@utility t-mono-md {
+  font: var(--t-mono-md);
+  font-variant-numeric: tabular-nums;
+}
+@utility t-subtitle {
+  font: var(--t-subtitle);
+}
+@utility t-subtitle-lg {
+  font: var(--t-subtitle-lg);
+}
+
+@utility transition-state {
+  transition:
+    background-color var(--m-state),
+    color var(--m-state),
+    border-color var(--m-state),
+    opacity var(--m-state);
+}
+@utility pt-safe {
+  padding-top: var(--safe-top);
+}
+@utility pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+@utility pl-safe {
+  padding-left: var(--safe-left);
+}
+@utility pr-safe {
+  padding-right: var(--safe-right);
+}
+
+@layer base {
+  html {
+    background: var(--c-bg);
+    color: var(--c-on-surface);
+    font: var(--t-body-md);
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    overscroll-behavior: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-outline);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--c-surface-highest);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+}

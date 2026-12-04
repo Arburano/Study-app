@@ -1,0 +1,24 @@
+{
+  "name": "study-app",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @study/app dev",
+    "build:web": "pnpm --filter @study/app build",
+    "tauri": "pnpm --filter @study/app tauri",
+    "test": "vitest run",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "lint": "biome check . && pnpm typecheck",
+    "format": "biome format --write .",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

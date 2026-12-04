@@ -4,9 +4,13 @@
 
 ## Етап 0 — Фундамент (1–2 тижні)
 
-- [ ] Монорепо pnpm: `apps/app` (Tauri v2 + React + Vite), `packages/{ui,core,db,sync}`; Biome, Vitest, TS strict.
-- [ ] Tauri: збірка Windows/Linux + `tauri android init`, APK встановлюється на Android 13.
-- [ ] `packages/ui`: токени, шрифти локально, `useLayoutClass`, `ScreenShell` (sidebar / rail / bottom nav), `Sheet` (bottom / side / floating), примітиви: Button, Chip, Card, MetaLabel, StatTile, ProgressBar, SegmentedControl, Tabs, Input. Storybook/Ladle з 4 layout-класами.
+- [x] Монорепо pnpm: `apps/app` (Tauri v2 + React + Vite), `packages/{ui,core}`; Biome, Vitest, TS strict.
+- [x] Двомовний інтерфейс (uk/en) з вибором у налаштуваннях; тема; налаштування зберігаються (`tauri-plugin-store` / localStorage).
+- [x] `packages/core`: UUIDv7, HLC (з тестами).
+- [x] Tauri-крейт, іконки, capabilities; `cargo check` на Linux.
+- [ ] Збірка Windows/Linux + `tauri android init`, APK встановлюється на Android 13 (CI-артефакти).
+- [x] `packages/ui`: токени, шрифти й іконки локально, `useLayoutClass`, `AppShell` (sidebar / rail / bottom nav), `ScreenShell` (колонки / бічна колонка / свайп-пейджер), `Sheet` (bottom / side), примітиви: Button, IconButton, Chip, Card, MetaLabel, StatTile, ProgressBar, SegmentedControl, Input, Keycap, Skeleton, EmptyState. Вітрина `/dev/ui` замість Storybook.
+- [ ] `packages/db`, `packages/sync`.
 - [ ] SQLite + Drizzle + міграції; службові колонки, HLC, `sync_outbox`.
 - [ ] `services/gas-connector`: `doPost` sync (upsert LWW + append-only + `server_seq`), розгортання через `clasp`; екран налаштувань синхронізації + «Синхронізувати зараз».
 - [ ] Spike: відтворення `.mp4` (локальний, з перемотуванням) і HLS у WebView на Windows, Linux, Android.

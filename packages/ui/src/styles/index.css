@@ -1,0 +1,12 @@
+/* Підключається застосунком ПІСЛЯ `@import "tailwindcss";` */
+@import "@fontsource/cormorant-garamond/cyrillic-600.css";
+@import "@fontsource/cormorant-garamond/latin-600.css";
+@import "@fontsource/pt-sans/cyrillic-400.css";
+@import "@fontsource/pt-sans/latin-400.css";
+@import "@fontsource/pt-sans/cyrillic-700.css";
+@import "@fontsource/pt-sans/latin-700.css";
+@import "@fontsource/pt-mono/cyrillic-400.css";
+@import "@fontsource/pt-mono/latin-400.css";
+@import "material-symbols/outlined.css";
+@import "./tokens.css";
+@import "./theme.css";

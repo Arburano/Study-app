@@ -1,0 +1,155 @@
+/*
+ * Study App — дизайн-токени (дизайн-система «Lexis Cinema»).
+ * Єдине джерело правди для кольорів, типографіки, відступів, радіусів і руху.
+ * Джерело: design/reference/lexis-cinema-design-system.md (у Tailwind-тему їх відображає theme.css)
+ *
+ * Правила:
+ *  - У компонентах використовуємо ТІЛЬКИ ці змінні (або Tailwind-класи, що на них посилаються).
+ *  - Сирі hex-коди в компонентах заборонені.
+ *  - Кольорові акценти (жовтий/синій) — лише для статусів слів і індикатора свіжості майндмапи.
+ *  - Тема за замовчуванням — темна. Світла — через [data-theme="light"].
+ */
+
+:root,
+[data-theme="dark"] {
+  /* ── Поверхні (тональна драбина, без тіней) ── */
+  --c-bg: #131313; /* фон додатку / main stage */
+  --c-surface-lowest: #0e0e0e; /* відео-кадр, полотно графа/3D */
+  --c-surface-low: #1c1b1b; /* сайдбар, навбар */
+  --c-surface: #201f1f; /* картки, панелі */
+  --c-surface-high: #2a2a2a; /* інтерактивні контроли, chips */
+  --c-surface-highest: #353534; /* hover/active для контролів */
+  --c-surface-bright: #393939;
+
+  /* ── Текст ── */
+  --c-on-surface: #e5e2e1; /* основний текст, primary-дії */
+  --c-on-surface-variant: #9e9e9e; /* вторинний текст, метадані */
+  --c-on-surface-muted: #787776; /* неактивне, заблоковане */
+  --c-on-primary: #141414; /* текст на світлій primary-кнопці */
+
+  /* ── Лінії ── */
+  --c-outline: #787776; /* фокус, активний контур */
+  --c-outline-variant: #2e2e2e; /* 1px hairline-розділювачі */
+
+  /* ── Дії ── */
+  --c-primary: #e5e2e1; /* primary-кнопка (світла на темному) */
+  --c-primary-container: #353534;
+
+  /* ── Помилки ── */
+  --c-error: #ffb4ab;
+  --c-error-container: #93000a;
+
+  /* ── Статуси слів (тільки в субтитрах / словнику) ── */
+  --c-word-known: #e5e2e1; /* відоме — звичайний текст */
+  --c-word-learning: #fabc4d; /* на вивченні — жовтий */
+  --c-word-unknown: #71b0ec; /* нове на рівні користувача — синій + підкреслення */
+
+  /* ── Свіжість вузлів майндмапи (1-2-3) ── */
+  --c-fresh-1: #e5e2e1; /* щойно додане — яскравий білий контур */
+  --c-fresh-2: #fabc4d; /* попереднє */
+  --c-fresh-3: #71b0ec; /* третє з кінця */
+  --c-node-locked: rgba(229, 226, 225, 0.28);
+
+  /* ── Прогрес 3D-тіла ── */
+  --c-body-none: rgba(158, 158, 158, 0.28); /* 0% */
+  --c-body-learning: #b8892f; /* 1–79% приглушений бурштин */
+  /* 80–100%: колір системи + emissive (задається в 3D-модулі) */
+
+  --c-scrim: rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="light"] {
+  --c-bg: #fcf9f8;
+  --c-surface-lowest: #ffffff;
+  --c-surface-low: #f6f3f2;
+  --c-surface: #f0edec;
+  --c-surface-high: #ebe7e7;
+  --c-surface-highest: #e5e2e1;
+  --c-surface-bright: #fcf9f8;
+  --c-on-surface: #1c1b1b;
+  --c-on-surface-variant: #474646;
+  --c-on-surface-muted: #787776;
+  --c-on-primary: #ffffff;
+  --c-outline: #787776;
+  --c-outline-variant: #d4d2d0;
+  --c-primary: #1c1b1b;
+  --c-primary-container: #e5e2e1;
+  --c-error: #ba1a1a;
+  --c-error-container: #ffdad6;
+  --c-word-known: #1c1b1b;
+  --c-word-learning: #b57a00; /* затемнено для контрасту на світлому (перевірити AA) */
+  --c-word-unknown: #1f6fb8;
+  --c-fresh-1: #1c1b1b;
+  --c-fresh-2: #b57a00;
+  --c-fresh-3: #1f6fb8;
+  --c-node-locked: rgba(28, 27, 27, 0.28);
+}
+
+:root {
+  /* ── Шрифти ── */
+  --ff-display: "Cormorant Garamond", Georgia, serif; /* заголовки, слова-леми */
+  --ff-ui: "PT Sans", system-ui, sans-serif; /* весь UI, субтитри, переклади */
+  --ff-mono: "PT Mono", ui-monospace, monospace; /* IPA, CEFR, FSRS, таймкоди, хоткеї */
+
+  /* ── Типографічна шкала: [size / line-height] ── */
+  --t-display-lg: 600 40px / 46px var(--ff-display);
+  --t-display-lg-m: 600 28px / 34px var(--ff-display);
+  --t-headline-lg: 600 34px / 40px var(--ff-display);
+  --t-headline-lg-m: 600 24px / 30px var(--ff-display);
+  --t-headline-md: 600 24px / 30px var(--ff-display);
+  --t-title-lg: 700 18px / 24px var(--ff-ui);
+  --t-title-md: 700 16px / 22px var(--ff-ui);
+  --t-body-lg: 400 17px / 26px var(--ff-ui);
+  --t-body-md: 400 14px / 20px var(--ff-ui);
+  --t-label-lg: 700 14px / 18px var(--ff-ui);
+  --t-label-sm: 400 11px / 16px var(--ff-mono); /* + letter-spacing .4px, uppercase */
+  --t-mono-md: 400 13px / 18px var(--ff-mono);
+  --t-subtitle: 700 20px / 32px var(--ff-ui); /* інтерактивний рядок субтитрів (мобільний) */
+  --t-subtitle-lg: 700 24px / 38px var(--ff-ui); /* десктоп / landscape */
+
+  /* ── Відступи (сітка 4/8) ── */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-12: 48px;
+  --page-margin: 24px;
+  --page-margin-compact: 16px;
+
+  /* ── Радіуси ── */
+  --r-sm: 4px; /* токени слів, CEFR-теги, keycaps */
+  --r-md: 8px; /* кнопки, інпути, рядки списків */
+  --r-lg: 12px; /* картки, інспектор, флешкарти */
+  --r-xl: 16px; /* мобільна bottom sheet */
+  --r-full: 9999px;
+
+  /* ── Рух ── */
+  --m-state: 100ms ease-out; /* hover/press/підсвітка слова */
+  --m-enter: 220ms cubic-bezier(0.2, 0, 0, 1); /* поява шторки/панелі */
+  --m-exit: 150ms cubic-bezier(0.3, 0, 1, 1);
+
+  /* ── Розміри оболонки ── */
+  --shell-sidebar-w: 260px; /* десктоп-сайдбар */
+  --shell-rail-w: 72px; /* navigation rail (landscape / tablet) */
+  --shell-bottomnav-h: 64px; /* нижня навігація (portrait) */
+  --shell-topbar-h: 72px; /* десктоп-хедер */
+  --shell-topbar-h-compact: 56px;
+  --inspector-w: 360px; /* права панель (інспектор слова / конспект / код) */
+  --touch-min: 44px; /* мінімальна зона натиску */
+
+  /* ── Безпечні зони (Android edge-to-edge, вирізи) ── */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --m-state: 0ms linear;
+    --m-enter: 0ms linear;
+    --m-exit: 0ms linear;
+  }
+}
