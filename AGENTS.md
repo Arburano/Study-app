@@ -23,7 +23,7 @@
 
 ## Стек (коротко)
 
-Tauri v2 (Rust) · React 19 + TypeScript strict + Vite · TanStack Router + Query · Zustand · Tailwind CSS v4 на CSS-змінних токенів · Radix UI + vaul · SQLite (`tauri-plugin-sql`) + Drizzle ORM + FTS5 · hls.js · ts-fsrs · Cytoscape.js · three.js/R3F · CodeMirror 6 · avr8js + @wokwi/elements, CircuitJS1 · Google Apps Script + Sheets/Drive (синхронізація) · Syncthing (відео) · Gemini через абстракцію `AiProvider` · pnpm workspaces · Biome · Vitest · Playwright.
+Tauri v2 (Rust) · React 19 + TypeScript strict + Vite · TanStack Router + Query · Zustand · Tailwind CSS v4 на CSS-змінних токенів · Radix UI + vaul · SQLite (rusqlite-команди, у браузері sql.js) + Drizzle ORM + FTS5 · zod · hls.js · ts-fsrs · Cytoscape.js · three.js/R3F · CodeMirror 6 · avr8js + @wokwi/elements, CircuitJS1 · Google Apps Script + Sheets/Drive (синхронізація) · Syncthing (відео) · Gemini через абстракцію `AiProvider` · pnpm workspaces · Biome · Vitest · Playwright.
 
 ## Структура
 
@@ -71,7 +71,7 @@ services/gas-connector      Google Apps Script конектор (TypeScript + cl
 - Кожна синхронізована таблиця має `id` (UUIDv7), `created_at`, `updated_at`, `rev` (HLC), `device_id`, `is_deleted`. Писати в БД **тільки через репозиторії** `packages/db` — вони оновлюють `rev` і додають рядок у `sync_outbox`.
 - Ніколи не видаляй рядки фізично в синхронізованих таблицях — `is_deleted = 1`.
 - Append-only таблиці (`srs_review_log`, `assessment_attempt`, `lab_attempt`, `activity_log`) — тільки INSERT.
-- Зміна схеми = нова міграція Drizzle + оновлення `docs/ARCHITECTURE.md` §4 + підтримка нової колонки в `services/gas-connector`.
+- Зміна схеми = нова міграція Drizzle (`pnpm --filter @study/db generate`) + оновлення `docs/ARCHITECTURE.md` §4. Нова синхронізована таблиця — ще й запис у `SYNCED_TABLES` (`packages/db/src/tables.ts`), а append-only — у `APPEND_ONLY` конектора. Нові колонки конектор додає в аркуш сам.
 - Курсор синхронізації — `server_seq` від GAS, не час пристрою.
 - Довгі тексти (уроки, конспекти) — файли `.md` з YAML front matter; у БД лише посилання + FTS.
 
@@ -95,6 +95,8 @@ pnpm tauri android dev
 pnpm test             # vitest для всіх пакетів
 pnpm lint             # biome check + tsc для всіх пакетів
 pnpm build:web        # typecheck + vite build → apps/app/dist
+pnpm --filter @study/db generate          # нова міграція після зміни packages/db/src/schema.ts
+pnpm --filter @study/gas-connector build  # services/gas-connector/dist/Code.js для Apps Script
 cargo clippy --manifest-path apps/app/src-tauri/Cargo.toml -- -D warnings
 
 # Скріншоти UI у трьох в'юпортах + помилки консолі (preview має бути запущений):

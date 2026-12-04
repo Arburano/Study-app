@@ -1,6 +1,7 @@
 import { AppShell, MetaLabel, type NavItem, ProgressBar } from "@study/ui";
 import { Outlet, useRouterState } from "@tanstack/react-router";
 import { useT } from "../shared/i18n";
+import { useAutoSync } from "../shared/sync/useAutoSync";
 import { RouterLink } from "./RouterLink";
 
 const SECTIONS = [
@@ -13,6 +14,7 @@ const SECTIONS = [
 export function AppLayout() {
   const t = useT();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  useAutoSync();
 
   const items: NavItem[] = SECTIONS.map((s) => ({
     id: s.id,

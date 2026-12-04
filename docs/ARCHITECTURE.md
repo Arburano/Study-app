@@ -33,44 +33,44 @@
 
 ### Клієнт (спільний для всіх платформ)
 
-| Шар                        | Технологія                                                                                                                                                                                                   |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Оболонка                   | Tauri v2 (`tauri`, `tauri-build`), capabilities за принципом мінімальних прав                                                                                                                                |
-| UI                         | React 19, TypeScript strict, Vite                                                                                                                                                                            |
-| Маршрутизація              | TanStack Router (типізовані маршрути, code-splitting за модулями)                                                                                                                                            |
-| Серверний/асинхронний стан | TanStack Query (запити до БД і нативних команд як «сервера»)                                                                                                                                                 |
-| UI-стан                    | Zustand (плеєр, layout, сесія повторення)                                                                                                                                                                    |
-| Стилі                      | Tailwind CSS v4 + CSS-змінні з `packages/ui/src/styles/tokens.css`; кастомні варіанти `compact / landscape / medium / expanded / touch`                                                                      |
-| Доступні примітиви         | Radix UI (Dialog, Popover, Tabs, Slider…), `vaul` для bottom sheet                                                                                                                                           |
-| Локалізація                | власний типізований i18n: словники `uk.ts`/`en.ts` з одним типом `Messages`, хук `useT()`, множина через `Intl.PluralRules`, дати/числа через `Intl` з локаллю інтерфейсу; мова зберігається в налаштуваннях |
-| Шрифти/іконки              | `@fontsource/cormorant-garamond`, `@fontsource/pt-sans`, `@fontsource/pt-mono`, Material Symbols локально                                                                                                    |
-| БД                         | SQLite через `tauri-plugin-sql` (sqlx) + **Drizzle ORM** (`sqlite-proxy`) для схем, міграцій і типізованих запитів; FTS5 для пошуку                                                                          |
-| Відео                      | Власний плеєр на `HTMLVideoElement` + `hls.js`; локальні файли через asset-протокол Tauri (`convertFileSrc`); YouTube — IFrame Player API для онлайн або витягнутий потік                                    |
-| Субтитри                   | власний парсер SRT/VTT/ASS → JSON cues `{start,end,text}`; токенізатор + фразові дієслова                                                                                                                    |
-| NLP                        | `wink-lemmatizer` (лематизація), список фразових дієслів, частотні/CEFR-списки (NGSL/NAWL, CEFR-J — **перевірити ліцензії**, Oxford 3000/5000 — лише якщо ліцензія дозволяє)                                 |
-| Офлайн-словник             | Kaikki.org (витяг Wiktionary) → передзібраний SQLite (~40 МБ), завантажується при першому запуску                                                                                                            |
-| Інтервальне повторення     | `ts-fsrs`                                                                                                                                                                                                    |
-| Майндмапа                  | Cytoscape.js + `cytoscape-elk` (ієрархічний layout)                                                                                                                                                          |
-| 3D                         | three.js + `@react-three/fiber` + `@react-three/drei`, Draco GLB на базі Z-Anatomy (CC BY-SA 4.0 — атрибуція в «Про програму»)                                                                               |
-| Електроніка                | CircuitJS1 (GPL-2.0, в iframe), `avr8js` + `@wokwi/elements` (MIT), `pcb-stackup`/Tracespace (Gerber), KiCanvas (KiCad)                                                                                      |
-| Редактор коду              | CodeMirror 6                                                                                                                                                                                                 |
-| Markdown                   | `unified`/`remark` (конспекти `.md` з YAML front matter)                                                                                                                                                     |
-| Тести                      | Vitest (+ Testing Library), Playwright (e2e на Vite-сервері з мок-адаптером Tauri), `cargo test`                                                                                                             |
-| Лінт/формат                | Biome; `tsc --noEmit`; `cargo clippy`, `cargo fmt`                                                                                                                                                           |
-| Пакети                     | pnpm workspaces (+ Turborepo, коли пакетів стане багато)                                                                                                                                                     |
+| Шар                        | Технологія                                                                                                                                                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Оболонка                   | Tauri v2 (`tauri`, `tauri-build`), capabilities за принципом мінімальних прав                                                                                                                                                         |
+| UI                         | React 19, TypeScript strict, Vite                                                                                                                                                                                                     |
+| Маршрутизація              | TanStack Router (типізовані маршрути, code-splitting за модулями)                                                                                                                                                                     |
+| Серверний/асинхронний стан | TanStack Query (запити до БД і нативних команд як «сервера»)                                                                                                                                                                          |
+| UI-стан                    | Zustand (плеєр, layout, сесія повторення)                                                                                                                                                                                             |
+| Стилі                      | Tailwind CSS v4 + CSS-змінні з `packages/ui/src/styles/tokens.css`; кастомні варіанти `compact / landscape / medium / expanded / touch`                                                                                               |
+| Доступні примітиви         | Radix UI (Dialog, Popover, Tabs, Slider…), `vaul` для bottom sheet                                                                                                                                                                    |
+| Локалізація                | власний типізований i18n: словники `uk.ts`/`en.ts` з одним типом `Messages`, хук `useT()`, множина через `Intl.PluralRules`, дати/числа через `Intl` з локаллю інтерфейсу; мова зберігається в налаштуваннях                          |
+| Шрифти/іконки              | `@fontsource/cormorant-garamond`, `@fontsource/pt-sans`, `@fontsource/pt-mono`, Material Symbols локально                                                                                                                             |
+| БД                         | SQLite через власні Rust-команди на `rusqlite` (`db_execute` / `db_batch`, [ADR 0001](adr/0001-sqlite-rusqlite.md)) + **Drizzle ORM** (`sqlite-proxy`) для схем, міграцій і типізованих запитів; FTS5 для пошуку; у браузері — sql.js |
+| Відео                      | Власний плеєр на `HTMLVideoElement` + `hls.js`; локальні файли через asset-протокол Tauri (`convertFileSrc`); YouTube — IFrame Player API для онлайн або витягнутий потік                                                             |
+| Субтитри                   | власний парсер SRT/VTT/ASS → JSON cues `{start,end,text}`; токенізатор + фразові дієслова                                                                                                                                             |
+| NLP                        | `wink-lemmatizer` (лематизація), список фразових дієслів, частотні/CEFR-списки (NGSL/NAWL, CEFR-J — **перевірити ліцензії**, Oxford 3000/5000 — лише якщо ліцензія дозволяє)                                                          |
+| Офлайн-словник             | Kaikki.org (витяг Wiktionary) → передзібраний SQLite (~40 МБ), завантажується при першому запуску                                                                                                                                     |
+| Інтервальне повторення     | `ts-fsrs`                                                                                                                                                                                                                             |
+| Майндмапа                  | Cytoscape.js + `cytoscape-elk` (ієрархічний layout)                                                                                                                                                                                   |
+| 3D                         | three.js + `@react-three/fiber` + `@react-three/drei`, Draco GLB на базі Z-Anatomy (CC BY-SA 4.0 — атрибуція в «Про програму»)                                                                                                        |
+| Електроніка                | CircuitJS1 (GPL-2.0, в iframe), `avr8js` + `@wokwi/elements` (MIT), `pcb-stackup`/Tracespace (Gerber), KiCanvas (KiCad)                                                                                                               |
+| Редактор коду              | CodeMirror 6                                                                                                                                                                                                                          |
+| Markdown                   | `unified`/`remark` (конспекти `.md` з YAML front matter)                                                                                                                                                                              |
+| Тести                      | Vitest (+ Testing Library), Playwright (e2e на Vite-сервері з мок-адаптером Tauri), `cargo test`                                                                                                                                      |
+| Лінт/формат                | Biome; `tsc --noEmit`; `cargo clippy`, `cargo fmt`                                                                                                                                                                                    |
+| Пакети                     | pnpm workspaces (+ Turborepo, коли пакетів стане багато)                                                                                                                                                                              |
 
 ### Нативні частини
 
-| Платформа | Що                                                         | Як                                                                                                                                                    |
-| --------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ПК        | Завантаження YouTube/HLS, ремукс у `.mp4`, витяг субтитрів | sidecar-и `yt-dlp`, `ffmpeg` (`tauri-plugin-shell`, конфіг `externalBin`)                                                                             |
-| ПК        | Компіляція Arduino-скетчів офлайн                          | опційний sidecar `arduino-cli` → `.hex` для avr8js                                                                                                    |
-| ПК        | Таймер синхронізації                                       | Rust-задача (tokio interval) поки додаток відкритий + при старті/закритті                                                                             |
-| Android   | YouTube (пошук, потоки, доріжки субтитрів)                 | Kotlin-плагін `tauri-plugin-media` з **NewPipeExtractor**                                                                                             |
-| Android   | Фонове завантаження + ремукс HLS → `.mp4`                  | WorkManager + ремукс (FFmpegKit офіційно знятий з підтримки у 2025 → брати підтримуваний форк або Media3 Transformer; **перевірити на старті етапу**) |
-| Android   | Синхронізація раз на годину у фоні                         | Етап 1: при старті/resume/pause + щогодини поки відкрито. Пізніше: WorkManager (`NetworkType.CONNECTED`) у Kotlin, який читає ту саму SQLite          |
-| Android   | Компіляція Arduino                                         | онлайн-компілятор (Wokwi Hexi API) або `arduino-cli` на ПК у домашній мережі; офлайн — бібліотека передкомпільованих `.hex` уроків                    |
-| Обидві    | Секрети (ключ GAS, ключ Gemini)                            | системне сховище: `keyring` (ПК) / Android Keystore — через `tauri-plugin-stronghold` або власну команду                                              |
+| Платформа | Що                                                         | Як                                                                                                                                                                        |
+| --------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ПК        | Завантаження YouTube/HLS, ремукс у `.mp4`, витяг субтитрів | sidecar-и `yt-dlp`, `ffmpeg` (`tauri-plugin-shell`, конфіг `externalBin`)                                                                                                 |
+| ПК        | Компіляція Arduino-скетчів офлайн                          | опційний sidecar `arduino-cli` → `.hex` для avr8js                                                                                                                        |
+| ПК        | Таймер синхронізації                                       | Rust-задача (tokio interval) поки додаток відкритий + при старті/закритті                                                                                                 |
+| Android   | YouTube (пошук, потоки, доріжки субтитрів)                 | Kotlin-плагін `tauri-plugin-media` з **NewPipeExtractor**                                                                                                                 |
+| Android   | Фонове завантаження + ремукс HLS → `.mp4`                  | WorkManager + ремукс (FFmpegKit офіційно знятий з підтримки у 2025 → брати підтримуваний форк або Media3 Transformer; **перевірити на старті етапу**)                     |
+| Android   | Синхронізація раз на годину у фоні                         | Етап 1: при старті/resume/pause + щогодини поки відкрито. Пізніше: WorkManager (`NetworkType.CONNECTED`) у Kotlin, який читає ту саму SQLite                              |
+| Android   | Компіляція Arduino                                         | онлайн-компілятор (Wokwi Hexi API) або `arduino-cli` на ПК у домашній мережі; офлайн — бібліотека передкомпільованих `.hex` уроків                                        |
+| Обидві    | Секрети (ключ GAS, ключ Gemini)                            | команди `secret_get` / `secret_set`: поки файл `secrets.json` (0600) у каталозі даних; далі — `keyring` (ПК) / Android Keystore ([ADR 0002](adr/0002-secrets-storage.md)) |
 
 ### Хмара (без власного сервера)
 
@@ -166,7 +166,9 @@ Study-app/
 | `device_id`  | TEXT    | хто останній змінив (`pc-win`, `android-13`…)            |
 | `is_deleted` | INTEGER | м'яке видалення (tombstone)                              |
 
-Тригер/репозиторій при кожному записі оновлює `rev` і кладе рядок в `sync_outbox`.
+Репозиторій (`createRepository` у `packages/db`) при кожному записі ставить новий `rev`, `updated_at`, `device_id` і **в тій самій транзакції** кладе рядок у `sync_outbox` та зберігає стан годинника HLC (`local_meta.hlc_last`). Реєстр синхронізованих таблиць і режим злиття (`lww` / `append`) — `SYNCED_TABLES` у `packages/db/src/tables.ts`.
+
+Реалізовано на етапі 0: `media`, `media_episode`, `media_progress`, `vocab_word`, `vocab_context`, `srs_card`, `srs_review_log`, `activity_log` + локальні `sync_outbox`, `local_meta`. Решта таблиць нижче з'являється міграціями на своїх етапах.
 
 ### Таблиці (основні)
 
@@ -208,8 +210,8 @@ Study-app/
 **Локальні (не синхронізуються)**
 
 - `local_file` — шлях до завантаженого відео/субтитрів на цьому пристрої, розмір, статус завантаження.
-- `sync_outbox` — `table`, `row_id`, `rev`, `op`.
-- `sync_state` — `channel`, `cursor` (останній `server_seq`), `last_sync_at`, `last_error`.
+- `sync_outbox` — `seq` (автоінкремент), `table_name`, `row_id`, `rev`. Кілька змін одного рядка при відправці згортаються в його поточний стан.
+- `local_meta` — key/value пристрою: `device_id`, `hlc_last`, `sync_cursor` (останній `server_seq`), `last_sync_at`.
 - `settings`, `dictionary_*` (Kaikki, CEFR — read-only довідники), FTS5-таблиці (`fts_notes`, `fts_vocab`, `fts_lessons`).
 
 Довгі тексти (уроки, конспекти) зберігаються **файлами** (`.md` з YAML front matter: `id`, `lesson_id`, `rev`) у каталозі даних додатку, а в БД — посилання й FTS-індекс.
@@ -222,24 +224,26 @@ Study-app/
 
 ```
 Пристрій                                        GAS Web App (doPost)
-  │  POST {apiKey, deviceId, cursor,              │
-  │        changes:[{table,id,rev,row}] ≤ 500}     │
+  │  POST {v, apiKey, deviceId, cursor,           │
+  │        changes:[{table,row}] ≤ 500}            │
   │ ─────────────────────────────────────────────▶ │ LockService.getScriptLock()
   │                                                │ для кожної зміни:
   │                                                │   append-only таблиця → appendRow
   │                                                │   інакше → upsert, якщо rev новіший (LWW)
   │                                                │   рядку присвоюється server_seq++
   │  ◀───────────────────────────────────────────── │ відповідь: {changes з server_seq > cursor
-  │     {accepted, changes:[…], cursor}            │            і device_id ≠ мій, cursor}
+  │     {ok, accepted, changes:[…], cursor, hasMore}│            і device_id ≠ мій, ≤ 1000}
   │ застосувати зміни (LWW за rev), зберегти cursor
 ```
 
 - **Курсор — `server_seq`, а не час пристрою**: монотонний лічильник, який присвоює скрипт. Годинники пристроїв не впливають на те, що «пропустили».
 - **LWW за `rev` (HLC)** для звичайних таблиць; **append-only** таблиці (`srs_review_log`, `assessment_attempt`, `lab_attempt`, `activity_log`) тільки дописуються. Поточний стан FSRS-картки — LWW, але при конфлікті можна перерахувати з логів.
-- Ключ API — **у тілі запиту** (GAS не дає читати заголовки в `doPost`). URL веб-додатку + ключ — у системному сховищі секретів.
-- Ручні правки в Google Sheets з ПК: `onEdit`-тригер оновлює `rev`/`server_seq` відредагованого рядка, тож пристрої отримають зміну.
+- Ключ API — **у тілі запиту** (GAS не дає читати заголовки в `doPost`). Ключ — у сховищі секретів (`platform/secrets`), URL веб-додатку — у налаштуваннях.
+- Протокол — zod-схеми в `packages/sync/src/protocol.ts` (`v: 1`); клієнт — `syncOnce` (обмін пачками, поки є що відправити/отримати; outbox чиститься лише після відповіді сервера).
+- Сервер: аркуш = таблиця, рядок 1 — SQL-імена колонок + `server_seq`; усі клітинки текстові (формат «@»), щоб Sheets не перетворював значення на числа/дати — типи відновлює клієнт за схемою Drizzle. Нові колонки додаються автоматично. Лічильник `server_seq` — у Script properties. Логіка злиття — чиста функція `handleSync` (`services/gas-connector/src/core.ts`), покрита тестами разом із двома «пристроями» на справжніх `packages/db` і `packages/sync`.
+- Ручні правки в Google Sheets з ПК: встановлюваний тригер `onSheetEdit` дає відредагованому рядку новий `rev` (пристрій `sheet`) і `server_seq`, тож пристрої отримають зміну.
 - Ліміти GAS: 6 хв на виконання, ~50 МБ на запит, 10 млн клітинок на таблицю → батчі ≤ 500 рядків; логи повторень архівуються в окрему таблицю на рік.
-- Розклад: ПК — кожні 60 хв поки відкрито + при старті/закритті; Android — при старті/resume/pause + щогодини поки відкрито (WorkManager — пізніше); кнопка «Синхронізувати зараз».
+- Розклад: при старті, кожні 60 хв поки застосунок відкритий і при поверненні мережі (`useAutoSync`); кнопка «Синхронізувати зараз» у налаштуваннях. Пізніше — при закритті/pause і WorkManager на Android.
 
 ### Канал 1б — файли нотаток (Google Drive через GAS)
 

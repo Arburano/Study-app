@@ -1,3 +1,5 @@
+import type { SqlExecutor } from "@study/db";
+
 /** Простий key-value для налаштувань (не для секретів і не для навчальних даних — ті йдуть у SQLite). */
 export interface KeyValueStore {
   get(key: string): Promise<string | null>;
@@ -5,7 +7,19 @@ export interface KeyValueStore {
   remove(key: string): Promise<void>;
 }
 
+/** Ключі API тощо. Ніколи не потрапляють у SQLite, логи чи синхронізацію. */
+export interface SecretStore {
+  get(key: string): Promise<string | null>;
+  /** null — видалити. */
+  set(key: string, value: string | null): Promise<void>;
+}
+
 export interface Platform {
   kind: "web" | "tauri";
+  /** Префікс device_id: `pc`, `android`, `web`. */
+  deviceKind: "pc" | "android" | "web";
   kv: KeyValueStore;
+  secrets: SecretStore;
+  /** Транспорт до локальної SQLite (відкривається ліниво, один раз). */
+  openSql(): Promise<SqlExecutor>;
 }

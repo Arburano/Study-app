@@ -1,4 +1,4 @@
-import { Card, Icon, MetaLabel, ScreenShell, SegmentedControl, useLayoutClass } from "@study/ui";
+import { Card, MetaLabel, ScreenShell, SegmentedControl, useLayoutClass } from "@study/ui";
 import type { ReactNode } from "react";
 import { platform } from "../../platform";
 import { LOCALES, useT } from "../../shared/i18n";
@@ -7,6 +7,7 @@ import {
   type TranslationLang,
   useSettings,
 } from "../../shared/settings/store";
+import { SyncSection } from "./SyncSection";
 
 /** Налаштування (docs/SCREENS.md, «Бракує макетів»): мова, вигляд, синхронізація, про програму. */
 export function SettingsScreen() {
@@ -66,9 +67,7 @@ export function SettingsScreen() {
           </Section>
 
           <Section title={t("settings.sync.section")}>
-            <Row label={t("settings.sync.notConfigured")} hint={t("settings.sync.hint")}>
-              <Icon name="cloud_off" className="text-on-surface-variant" />
-            </Row>
+            <SyncSection />
           </Section>
 
           <Section title={t("settings.about.section")}>

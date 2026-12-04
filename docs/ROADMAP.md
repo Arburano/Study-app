@@ -8,11 +8,12 @@
 - [x] Двомовний інтерфейс (uk/en) з вибором у налаштуваннях; тема; налаштування зберігаються (`tauri-plugin-store` / localStorage).
 - [x] `packages/core`: UUIDv7, HLC (з тестами).
 - [x] Tauri-крейт, іконки, capabilities; `cargo check` на Linux.
-- [ ] Збірка Windows/Linux + `tauri android init`, APK встановлюється на Android 13 (CI-артефакти).
+- [x] Збірка Windows/Linux + `tauri android init`, APK встановлюється на Android 13 (CI-артефакти).
 - [x] `packages/ui`: токени, шрифти й іконки локально, `useLayoutClass`, `AppShell` (sidebar / rail / bottom nav), `ScreenShell` (колонки / бічна колонка / свайп-пейджер), `Sheet` (bottom / side), примітиви: Button, IconButton, Chip, Card, MetaLabel, StatTile, ProgressBar, SegmentedControl, Input, Keycap, Skeleton, EmptyState. Вітрина `/dev/ui` замість Storybook.
-- [ ] `packages/db`, `packages/sync`.
-- [ ] SQLite + Drizzle + міграції; службові колонки, HLC, `sync_outbox`.
-- [ ] `services/gas-connector`: `doPost` sync (upsert LWW + append-only + `server_seq`), розгортання через `clasp`; екран налаштувань синхронізації + «Синхронізувати зараз».
+- [x] `packages/db`, `packages/sync`.
+- [x] SQLite (rusqlite / sql.js) + Drizzle + міграції; службові колонки, HLC, `sync_outbox`, репозиторії.
+- [x] `services/gas-connector`: `doPost` sync (upsert LWW + append-only + `server_seq`), розгортання через `clasp`; екран налаштувань синхронізації + «Синхронізувати зараз».
+- [ ] Перевірити синхронізацію з реальним Apps Script на ПК і Android (CORS-редирект GAS у WebView).
 - [ ] Spike: відтворення `.mp4` (локальний, з перемотуванням) і HLS у WebView на Windows, Linux, Android.
 
 ## Етап 1 — Мовний плеєр (2–3 тижні) — перша щоденна користь

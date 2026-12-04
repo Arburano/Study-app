@@ -1,0 +1,19 @@
+{
+  "name": "@study/gas-connector",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "push": "node build.mjs && clasp push"
+  },
+  "devDependencies": {
+    "@study/db": "workspace:*",
+    "@study/sync": "workspace:*",
+    "@types/google-apps-script": "^2.0.18",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "vite": "^8.4.1"
+  }
+}

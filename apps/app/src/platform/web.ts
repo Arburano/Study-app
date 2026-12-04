@@ -1,8 +1,13 @@
+import type { SqlExecutor } from "@study/db";
 import type { Platform } from "./types";
+import { openWebSql } from "./webSql";
+
+let sql: Promise<SqlExecutor> | undefined;
 
 /** Mock-платформа для браузера (`pnpm dev:web`) і Playwright. */
 export const webPlatform: Platform = {
   kind: "web",
+  deviceKind: "web",
   kv: {
     async get(key) {
       return localStorage.getItem(key);
@@ -13,5 +18,19 @@ export const webPlatform: Platform = {
     async remove(key) {
       localStorage.removeItem(key);
     },
+  },
+  // Mock: у браузері немає системного сховища; сесійне — щоб ключ не жив довше вкладки.
+  secrets: {
+    async get(key) {
+      return sessionStorage.getItem(`secret:${key}`);
+    },
+    async set(key, value) {
+      if (value === null) sessionStorage.removeItem(`secret:${key}`);
+      else sessionStorage.setItem(`secret:${key}`, value);
+    },
+  },
+  openSql() {
+    sql ??= openWebSql();
+    return sql;
   },
 };

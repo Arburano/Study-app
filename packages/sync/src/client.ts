@@ -1,0 +1,124 @@
+import {
+  ackOutbox,
+  applyRemote,
+  collectOutbox,
+  getMeta,
+  type LocalStore,
+  META,
+  setMeta,
+  type WireChange,
+} from "@study/db";
+import {
+  PROTOCOL_VERSION,
+  type SyncErrorCode,
+  type SyncRequest,
+  type SyncResponse,
+  syncResponse,
+} from "./protocol";
+
+/** Як доставити запит на сервер. HTTP — для GAS; у тестах — сервер у пам'яті. */
+export interface SyncTransport {
+  send(request: SyncRequest): Promise<unknown>;
+}
+
+export class SyncError extends Error {
+  constructor(
+    readonly code: SyncErrorCode | "network" | "protocol",
+    message?: string,
+  ) {
+    super(message ?? code);
+    this.name = "SyncError";
+  }
+}
+
+/**
+ * HTTP-транспорт для веб-застосунку GAS. `text/plain` — «простий» CORS-запит без preflight,
+ * який Apps Script не вміє обробляти; тіло все одно JSON.
+ */
+export function httpTransport(url: string, fetchImpl: typeof fetch = fetch): SyncTransport {
+  return {
+    async send(request) {
+      let res: Response;
+      try {
+        res = await fetchImpl(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(request),
+          redirect: "follow",
+        });
+      } catch (e) {
+        throw new SyncError("network", e instanceof Error ? e.message : String(e));
+      }
+      if (!res.ok) throw new SyncError("network", `HTTP ${res.status}`);
+      try {
+        return await res.json();
+      } catch {
+        // GAS повертає HTML-сторінку, якщо доступ до веб-застосунку не «Anyone».
+        throw new SyncError("protocol", "Response is not JSON");
+      }
+    },
+  };
+}
+
+export interface SyncOptions {
+  apiKey: string;
+  batchSize?: number;
+  /** Запобіжник від нескінченного циклу. */
+  maxRounds?: number;
+}
+
+export interface SyncReport {
+  pushed: number;
+  pulled: number;
+  rounds: number;
+  cursor: number;
+  at: number;
+}
+
+/**
+ * Один сеанс синхронізації: поки є що відправити або отримати — обмінюємося пачками.
+ * Локальна черга чиститься лише після відповіді сервера, тож обрив зв'язку нічого не губить
+ * (повторна відправка ідемпотентна завдяки LWW за rev).
+ */
+export async function syncOnce(
+  store: LocalStore,
+  transport: SyncTransport,
+  opts: SyncOptions,
+): Promise<SyncReport> {
+  const batchSize = opts.batchSize ?? 500;
+  const maxRounds = opts.maxRounds ?? 50;
+  let cursor = Number((await getMeta(store.db, META.syncCursor)) ?? 0);
+  let pushed = 0;
+  let pulled = 0;
+  let rounds = 0;
+
+  while (rounds < maxRounds) {
+    rounds++;
+    const batch = await collectOutbox(store, batchSize);
+    const raw = await transport.send({
+      v: PROTOCOL_VERSION,
+      apiKey: opts.apiKey,
+      deviceId: store.deviceId,
+      cursor,
+      changes: batch.changes,
+    });
+    const parsed = syncResponse.safeParse(raw);
+    if (!parsed.success) throw new SyncError("protocol", parsed.error.message);
+    const res: SyncResponse = parsed.data;
+    if (!res.ok) throw new SyncError(res.error, res.message);
+
+    await applyRemote(store, res.changes as WireChange[]);
+    if (batch.upToSeq > 0) await ackOutbox(store, batch.upToSeq);
+    cursor = res.cursor;
+    await setMeta(store.db, META.syncCursor, String(cursor));
+    pushed += batch.changes.length;
+    pulled += res.changes.length;
+
+    const morePush = batch.changes.length > 0 && (await collectOutbox(store, 1)).changes.length > 0;
+    if (!res.hasMore && !morePush) break;
+  }
+
+  const at = store.now();
+  await setMeta(store.db, META.lastSyncAt, String(at));
+  return { pushed, pulled, rounds, cursor, at };
+}
