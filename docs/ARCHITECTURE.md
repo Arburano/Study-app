@@ -80,7 +80,7 @@
 | Структуровані дані     | Google Sheets (по аркушу на таблицю)                                                                           |
 | Файли                  | Google Drive: `/StudyApp/Notes/*.md`, `/StudyApp/Mindmaps/*.json`, `/StudyApp/Circuits/`, `/StudyApp/Backups/` |
 | Метадані медіа         | TMDB API (фільми/серіали), AniList GraphQL (аніме)                                                             |
-| Субтитри               | каскад: Wyzie Subs → SubDL → OpenSubtitles REST (ключі — в налаштуваннях)                                      |
+| Субтитри               | каскад: Wyzie Subs (реалізовано) → SubDL → OpenSubtitles REST (ключі — в налаштуваннях)                        |
 | ШІ                     | Gemini API (через `AiProvider`)                                                                                |
 
 ---
@@ -272,6 +272,7 @@ Study-app/
    └─▶ media/<episode_id>.mp4 + <episode_id>.<lang>.json + manifest → Syncthing
 ```
 
+- Реалізовано: `packages/media-sources` — `searchTitles` (TMDB `/3/search/multi`, `Authorization: Bearer <Read Access Token>`), `wyzieProvider` (`sub.wyzie.io/search?id&season&episode&language&key`, файл за `url`), `searchCascade` + `rank` (без позначки для глухих вище, далі популярніші; лише SRT/VTT/ASS). Мережа — `platform.fetch` (у Tauri `tauri-plugin-http`, дозволені лише `api.themoviedb.org` і `sub.wyzie.io`). Ключі — `platform.secrets` (`shared/services/keys.ts`).
 - `SourceProvider` — інтерфейс у `packages/media-sources`: `search`, `listEpisodes`, `resolve`, `subtitles?`. Вбудовані провайдери — тільки легальні джерела. Сторонні — аддони (JSON-маніфест + URL), що їх додає користувач; у репозиторій такі не комітимо.
 - Синхронізація субтитрів: `SubtitleEngine` тримає індекс cue за `currentTime` (бінарний пошук), підтримує `offset_ms` (ручне зміщення ±).
 - Аналіз серії: `core/analysis` рахує % лем, що мають статус known, CEFR-розподіл і топ-N невідомих за частотою в серії.
@@ -301,7 +302,7 @@ Study-app/
 ## 9. Безпека і приватність
 
 - Секрети (ключ GAS, Gemini, TMDB, субтитри) — тільки системне сховище; ніколи в SQLite, логах чи синхронізації.
-- Tauri capabilities: мінімальні дозволи на вікно (з додаткових — лише `core:window:allow-set-fullscreen` для плеєра на весь екран); shell — лише конкретні sidecar-и з фіксованими аргументами; fs — лише каталог даних додатку + обрані користувачем папки.
+- Tauri capabilities: мінімальні дозволи на вікно (з додаткових — `core:window:allow-set-fullscreen` для плеєра на весь екран і `http:default` лише для `api.themoviedb.org` та `sub.wyzie.io`); shell — лише конкретні sidecar-и з фіксованими аргументами; fs — лише каталог даних додатку + обрані користувачем папки.
 - Весь вміст ззовні (субтитри, сторінки, ШІ-HTML) — недовірений: санітизація HTML уроків (DOMPurify), ШІ-демо лише в пісочниці.
 - CSP вікна (`tauri.conf.json`): `frame-src https://www.youtube-nocookie.com` — лише вбудований YouTube у плеєрі (iframe з `sandbox="allow-scripts allow-same-origin allow-presentation"`, керування через postMessage; скрипт `iframe_api` у наш документ не вантажиться, повідомлення приймаються тільки від цього iframe і доменів YouTube); `worker-src 'self' blob:` — воркер hls.js. Мережеві джерела відео — лише `https:` (`media-src`, `connect-src`); пряме `http://` посилання працює в браузерній версії, але не в Tauri.
 - APK підписується власним keystore (зберігати поза репозиторієм).

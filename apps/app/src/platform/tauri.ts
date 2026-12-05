@@ -1,6 +1,7 @@
 import type { SqlExecutor, SqlQuery, SqlResult } from "@study/db";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { fetch as httpFetch } from "@tauri-apps/plugin-http";
 import { LazyStore } from "@tauri-apps/plugin-store";
 import type { CaptionTrack, Platform } from "./types";
 import { tauriUpdater } from "./updater";
@@ -59,4 +60,5 @@ export const tauriPlatform: Platform = {
     captions: (id) => invoke<CaptionTrack[]>("youtube_captions", { id }),
     caption: (id, lang, auto) => invoke<string>("youtube_caption", { id, lang, auto }),
   },
+  fetch: (url, init) => httpFetch(url, init),
 };

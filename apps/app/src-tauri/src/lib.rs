@@ -15,6 +15,8 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::default().build())
         // Відкрити APK нового релізу в браузері (оновлення на Android).
         .plugin(tauri_plugin_opener::init())
+        // Запити до TMDB і Wyzie без CORS; хости обмежені в capabilities/default.json.
+        .plugin(tauri_plugin_http::init())
         .setup(|app| {
             // Оновлення з GitHub Releases і перезапуск після встановлення — лише ПК.
             #[cfg(desktop)]

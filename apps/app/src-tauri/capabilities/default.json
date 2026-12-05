@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Мінімальні дозволи головного вікна. Кожен новий дозвіл — з поясненням у цьому описі. core:window:allow-set-fullscreen — кнопка «На весь екран» у плеєрі (WebView не розгортає вікно через Fullscreen API). opener:allow-open-url (лише сторінки релізів репозиторію) — завантаження APK нового релізу на Android.",
+  "description": "Мінімальні дозволи головного вікна. Кожен новий дозвіл — з поясненням у цьому описі. core:window:allow-set-fullscreen — кнопка «На весь екран» у плеєрі (WebView не розгортає вікно через Fullscreen API). opener:allow-open-url (лише сторінки релізів репозиторію) — завантаження APK нового релізу на Android. http:default (лише api.themoviedb.org і sub.wyzie.io) — пошук фільму й субтитрів у плеєрі.",
   "windows": ["main"],
   "permissions": [
     "core:default",
@@ -12,6 +12,17 @@
       "allow": [
         {
           "url": "https://github.com/arburano/study-app/releases/*"
+        }
+      ]
+    },
+    {
+      "identifier": "http:default",
+      "allow": [
+        {
+          "url": "https://api.themoviedb.org/*"
+        },
+        {
+          "url": "https://sub.wyzie.io/*"
         }
       ]
     }

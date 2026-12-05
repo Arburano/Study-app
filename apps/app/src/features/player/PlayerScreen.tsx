@@ -59,7 +59,12 @@ export function PlayerScreen({ courseId }: { courseId: string }) {
           meta: t(`courses.list.${course.id}.title`),
           back: <IconLink to={back} icon="arrow_back" label={t("common.back")} />,
         }}
-        primary={<SourcePicker onReady={() => setPicking(false)} />}
+        primary={
+          <SourcePicker
+            subtitleLang={course.targetLang ?? "en"}
+            onReady={() => setPicking(false)}
+          />
+        }
       />
     );
   }

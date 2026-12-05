@@ -250,7 +250,7 @@ export const en: Messages = {
       cues: { one: "{count} line", other: "{count} lines" },
       subtitlesInvalid: "No subtitle lines found in this file. SRT, WebVTT and ASS are supported.",
       later:
-        "A link can point to a file (mp4, webm), an HLS stream (.m3u8) or YouTube. On PC, YouTube subtitles can be taken from the video itself; on the phone, add a file for now. Subtitle search and a show catalogue come next.",
+        "A link can point to a file (mp4, webm), an HLS stream (.m3u8) or YouTube. On PC, YouTube subtitles can be taken from the video itself; on the phone, add a file for now. For films and shows, subtitles can be found automatically (keys needed in Settings).",
       watch: "Watch",
       youtube: {
         title: "Subtitles from YouTube",
@@ -288,6 +288,30 @@ export const en: Messages = {
     videoError: "Couldn't play this video. The format may not be supported on this device.",
     youtubeUnlinked:
       "The YouTube player isn't responding to commands in this window: buttons, time and subtitles are out of sync. Use the player's own controls.",
+    search: {
+      title: "Find subtitles",
+      needKeys:
+        "Automatic search needs free TMDB and Wyzie Subs keys — add them in Settings (“Service keys”).",
+      openSettings: "Open settings",
+      query: "Film or show title",
+      find: "Search",
+      season: "Season",
+      episode: "Episode",
+      movie: "Film",
+      tv: "Show",
+      noTitles: "Nothing found — try another title (in English).",
+      nothing: "No subtitles found in this language.",
+      found: "{title} · {count} options",
+      hi: "SDH",
+      downloads: { one: "{count} download", other: "{count} downloads" },
+      again: "Search for another episode",
+      done: "Subtitles added: {name}",
+      busy: {
+        titles: "Searching TMDB…",
+        subtitles: "Searching for subtitles…",
+        download: "Downloading the file…",
+      },
+    },
     resumed: "Resumed from {time}",
     fromStart: "From the start",
     recent: "Continue watching",
@@ -396,6 +420,24 @@ export const en: Messages = {
       section: "About",
       version: "Version {version}",
       platform: "Platform: {platform}",
+    },
+    keys: {
+      section: "Service keys",
+      hint: "For automatic subtitle search for films and shows. Keys stay on this device only and are not synced.",
+      saved: "Saved — enter a new one to replace it",
+      remove: "Remove",
+      save: "Save keys",
+      tmdb: {
+        label: "TMDB · API Read Access Token",
+        placeholder: "eyJhbGciOi…",
+        where:
+          "themoviedb.org → Settings → API → “API Read Access Token” (free). Needed to find the film or show.",
+      },
+      wyzie: {
+        label: "Wyzie Subs · key",
+        placeholder: "Wyzie key",
+        where: "sub.wyzie.io/redeem — free, 1000 requests a day. Subtitles come from here.",
+      },
     },
     update: {
       title: "Updates",

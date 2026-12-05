@@ -54,6 +54,12 @@ export interface YouTubeTools {
   caption(videoId: string, lang: string, auto: boolean): Promise<string>;
 }
 
+/** Мережевий запит до зовнішніх API (TMDB, субтитри): у Tauri — без CORS, лише дозволені хости. */
+export type HttpFetch = (
+  url: string,
+  init?: { headers?: Record<string, string> },
+) => Promise<Response>;
+
 export interface Platform {
   kind: "web" | "tauri";
   /** Префікс device_id: `pc`, `android`, `web`. */
@@ -68,4 +74,5 @@ export interface Platform {
   onFullscreenChange(cb: (on: boolean) => void): () => void;
   updater: Updater;
   youtube: YouTubeTools;
+  fetch: HttpFetch;
 }

@@ -8,6 +8,7 @@ export const platform: Platform = isTauri() ? tauriPlatform : webPlatform;
 export type {
   AppUpdate,
   CaptionTrack,
+  HttpFetch,
   KeyValueStore,
   Platform,
   SecretStore,

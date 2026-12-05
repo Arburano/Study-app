@@ -59,6 +59,8 @@ export interface Course {
   id: CourseId;
   area: CourseArea;
   icon: string;
+  /** Мовні курси: мова, що вивчається (ISO 639-1) — для пошуку субтитрів. */
+  targetLang?: string;
   /** Вміст вкладок понад спільний; вкладка без модулів не показується. */
   tabs: Partial<Record<CourseTab, CourseModule[]>>;
 }
@@ -83,6 +85,7 @@ export const COURSES: readonly Course[] = [
     id: "english",
     area: "languages",
     icon: "translate",
+    targetLang: "en",
     tabs: {
       lessons: [m("grammar", "spellcheck", 4)],
       materials: [m("mediaCatalog", "movie", 1), m("downloads", "download", 3)],

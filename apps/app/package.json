@@ -13,10 +13,12 @@
   "dependencies": {
     "@study/core": "workspace:*",
     "@study/db": "workspace:*",
+    "@study/media-sources": "workspace:*",
     "@study/sync": "workspace:*",
     "@study/ui": "workspace:*",
     "@tanstack/react-router": "^1.170.46",
     "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-http": "^2.10.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-store": "^2.5.1",

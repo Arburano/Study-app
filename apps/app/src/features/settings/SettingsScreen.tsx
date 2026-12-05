@@ -7,6 +7,7 @@ import {
   type TranslationLang,
   useSettings,
 } from "../../shared/settings/store";
+import { ServiceKeysSection } from "./ServiceKeysSection";
 import { SyncSection } from "./SyncSection";
 import { UpdateSection } from "./UpdateSection";
 
@@ -69,6 +70,10 @@ export function SettingsScreen() {
 
           <Section title={t("settings.sync.section")}>
             <SyncSection />
+          </Section>
+
+          <Section title={t("settings.keys.section")}>
+            <ServiceKeysSection />
           </Section>
 
           <Section title={t("settings.about.section")}>

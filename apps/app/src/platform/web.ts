@@ -59,4 +59,6 @@ export const webPlatform: Platform = {
     captions: () => Promise.reject(new Error("unavailable")),
     caption: () => Promise.reject(new Error("unavailable")),
   },
+  // Браузер: звичайний fetch (сервіси без CORS-заголовків тут не відповідять — це очікувано).
+  fetch: (url, init) => window.fetch(url, init),
 };

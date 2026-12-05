@@ -3,11 +3,19 @@ import { type ChangeEvent, type ReactNode, useId, useState } from "react";
 import { platform } from "../../platform";
 import { useT } from "../../shared/i18n";
 import { RecentList } from "./RecentList";
+import { SubtitleSearch } from "./SubtitleSearch";
 import { isPlayableUrl, usePlayerSource } from "./sourceStore";
 import { YouTubeCaptions } from "./YouTubeCaptions";
 
 /** Вибір відео (файл або пряме посилання) і субтитрів (SRT / VTT / ASS). */
-export function SourcePicker({ onReady }: { onReady: () => void }) {
+export function SourcePicker({
+  subtitleLang,
+  onReady,
+}: {
+  /** Мова субтитрів для автопошуку (мова курсу). */
+  subtitleLang: string;
+  onReady: () => void;
+}) {
   const t = useT();
   const { video, subtitles, setVideoFile, setVideoUrl, setSubtitleText } = usePlayerSource();
   const [url, setUrl] = useState("");
@@ -67,6 +75,9 @@ export function SourcePicker({ onReady }: { onReady: () => void }) {
         <MetaLabel>{t("player.source.subtitles")}</MetaLabel>
         {video?.kind === "youtube" && platform.youtube.available && (
           <YouTubeCaptions videoId={video.youtubeId} />
+        )}
+        {video && video.kind !== "youtube" && (
+          <SubtitleSearch key={video.name} videoName={video.name} language={subtitleLang} />
         )}
         <FileButton accept=".srt,.vtt,.ass,.ssa,text/vtt" icon="subtitles" onChange={onSubtitle}>
           {t("player.source.pickSubtitles")}
