@@ -12,7 +12,16 @@ const OUT = process.env.OUT ?? "artifacts/screens";
 const LOCALE = process.env.UI_LOCALE; // uk | en — підставляється в налаштування перед завантаженням
 const routes = process.argv.slice(2).length
   ? process.argv.slice(2)
-  : ["/", "/courses", "/courses/english", "/courses/electronics/practice", "/practice", "/progress", "/settings", "/dev/ui"];
+  : [
+      "/",
+      "/courses",
+      "/courses/english",
+      "/courses/electronics/practice",
+      "/practice",
+      "/progress",
+      "/settings",
+      "/dev/ui",
+    ];
 const viewports = [
   { name: "compact", width: 390, height: 844, touch: true },
   { name: "landscape", width: 844, height: 390, touch: true },
