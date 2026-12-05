@@ -271,6 +271,12 @@ export const en: Messages = {
     subtitlesHint: "Clickable subtitles · tap any word",
     noSubtitles: "No subtitles chosen — add a file via “Change files”.",
     videoError: "Couldn't play this video. The format may not be supported on this device.",
+    youtubeUnlinked:
+      "The YouTube player isn't responding to commands in this window: buttons, time and subtitles are out of sync. Use the player's own controls.",
+    fullscreen: "Full screen",
+    fullscreenExit: "Exit full screen",
+    moveSubtitles: "Drag the subtitles (or use arrow keys when the handle is focused)",
+    resetSubtitles: "Move subtitles back to the bottom",
     inspector: {
       title: "Word inspector",
       empty: "Tap a word in the subtitles — the video will pause.",

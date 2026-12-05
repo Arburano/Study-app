@@ -302,7 +302,7 @@ Study-app/
 ## 9. Безпека і приватність
 
 - Секрети (ключ GAS, Gemini, TMDB, субтитри) — тільки системне сховище; ніколи в SQLite, логах чи синхронізації.
-- Tauri capabilities: мінімальні дозволи на вікно; shell — лише конкретні sidecar-и з фіксованими аргументами; fs — лише каталог даних додатку + обрані користувачем папки.
+- Tauri capabilities: мінімальні дозволи на вікно (з додаткових — лише `core:window:allow-set-fullscreen` для плеєра на весь екран); shell — лише конкретні sidecar-и з фіксованими аргументами; fs — лише каталог даних додатку + обрані користувачем папки.
 - Весь вміст ззовні (субтитри, сторінки, ШІ-HTML) — недовірений: санітизація HTML уроків (DOMPurify), ШІ-демо лише в пісочниці.
 - CSP вікна (`tauri.conf.json`): `frame-src https://www.youtube-nocookie.com` — лише вбудований YouTube у плеєрі (iframe з `sandbox="allow-scripts allow-same-origin allow-presentation"`, керування через postMessage; скрипт `iframe_api` у наш документ не вантажиться, повідомлення приймаються тільки від цього iframe і доменів YouTube); `worker-src 'self' blob:` — воркер hls.js. Мережеві джерела відео — лише `https:` (`media-src`, `connect-src`); пряме `http://` посилання працює в браузерній версії, але не в Tauri.
 - APK підписується власним keystore (зберігати поза репозиторієм).

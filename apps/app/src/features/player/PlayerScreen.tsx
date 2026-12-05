@@ -2,7 +2,6 @@ import { formatTimecode } from "@study/core";
 import {
   Button,
   Card,
-  cn,
   EmptyState,
   IconButton,
   MetaLabel,
@@ -12,13 +11,16 @@ import {
   useShell,
 } from "@study/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { platform } from "../../platform";
 import { courseUrl, findCourse } from "../../shared/courses/catalog";
 import { useT } from "../../shared/i18n";
+import { DEFAULT_SUBTITLE_POSITION, useSettings } from "../../shared/settings/store";
 import { ButtonLink, IconLink } from "../../shared/ui/ButtonLink";
 import { Controls } from "./Controls";
 import { MediaView } from "./MediaView";
 import type { MediaController } from "./media";
 import { SourcePicker } from "./SourcePicker";
+import { StageOverlay } from "./StageOverlay";
 import { type SelectedWord, SubtitleLine } from "./SubtitleLine";
 import { usePlayerSource } from "./sourceStore";
 import { usePlayback } from "./usePlayback";
@@ -70,10 +72,13 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
   const { video, subtitles, offsetMs, setOffset } = usePlayerSource();
   const cues = subtitles?.cues ?? EMPTY;
   const [media, setMedia] = useState<MediaController | null>(null);
-  const [autopause, setAutopause] = useState(false);
+  const autopause = useSettings((s) => s.autopause);
+  const setAutopause = useSettings((s) => s.setAutopause);
+  const resetSubtitlePosition = useSettings((s) => s.setSubtitlePosition);
   const playback = usePlayback(media, cues, offsetMs, autopause);
   const [selected, setSelected] = useState<SelectedWord | null>(null);
   const pausedByTap = useRef(false);
+  const fullscreen = useFullscreen(layout === "expanded" || layout === "medium");
 
   // Відтворення знову пішло (кнопкою чи пробілом) — вибір слова знімається.
   useEffect(() => {
@@ -109,8 +114,13 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
     toggle: playback.toggle,
     repeat: playback.repeat,
     step: playback.step,
-    autopause: () => setAutopause((v) => !v),
-    escape: closeInspector,
+    autopause: () => setAutopause(!useSettings.getState().autopause),
+    fullscreen: fullscreen.available ? fullscreen.toggle : undefined,
+    // Esc: спершу закрити інспектор, потім вийти з повного екрана.
+    escape: () => {
+      if (selected) closeInspector();
+      else if (fullscreen.on) fullscreen.set(false);
+    },
   });
 
   // На паузі показуємо останню репліку, щоб у ній можна було натиснути слово.
@@ -119,6 +129,7 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
     (playback.cueIndex >= 0 ? playback.cueIndex : playback.playing ? -1 : playback.lastCueIndex);
   const cue = shownIndex >= 0 ? cues[shownIndex] : undefined;
   const selectedCue = selected ? cues[selected.cueIndex] : undefined;
+  const immersive = layout === "compact-landscape" || fullscreen.on;
 
   const videoEl = video ? (
     <MediaView
@@ -134,10 +145,18 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
       variant="outline"
       icon={autopause ? "pause_circle" : "play_circle"}
       aria-pressed={autopause}
-      onClick={() => setAutopause((v) => !v)}
+      onClick={() => setAutopause(!autopause)}
     >
       {autopause ? t("player.autopauseOn") : t("player.autopauseOff")}
     </Button>
+  );
+
+  const fullscreenButton = fullscreen.available && (
+    <IconButton
+      icon={fullscreen.on ? "fullscreen_exit" : "fullscreen"}
+      label={fullscreen.on ? t("player.fullscreenExit") : t("player.fullscreen")}
+      onClick={fullscreen.toggle}
+    />
   );
 
   const subtitleBody = !subtitles ? (
@@ -148,7 +167,7 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
       cue={cue}
       selected={selected}
       onWord={onWord}
-      size={layout === "compact" ? "lg" : "md"}
+      size={fullscreen.on ? "xl" : layout === "compact" ? "md" : "lg"}
     />
   ) : (
     <p className="t-body-md text-on-surface-muted" aria-hidden="true">
@@ -167,33 +186,70 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
     />
   );
 
-  const errorNote = playback.error && (
+  const errorNote = playback.error ? (
     <p className="t-body-md text-error" role="alert">
       {t("player.videoError")}
     </p>
+  ) : playback.unlinked ? (
+    <p className="t-body-md text-on-surface-variant" role="status">
+      {t("player.youtubeUnlinked")}
+    </p>
+  ) : null;
+
+  const controls = (
+    <Controls
+      className={immersive ? undefined : layout === "compact" ? "px-4" : "px-4 pb-3"}
+      playback={playback}
+      offsetMs={offsetMs}
+      onOffset={setOffset}
+      hasSubtitles={Boolean(subtitles)}
+    />
+  );
+
+  const overlay = immersive && (
+    <StageOverlay
+      variant={fullscreen.on ? "desktop" : "phone"}
+      leading={
+        fullscreen.on ? (
+          <IconButton
+            icon="fullscreen_exit"
+            label={t("player.fullscreenExit")}
+            onClick={fullscreen.toggle}
+          />
+        ) : (
+          <IconLink to={back} icon="arrow_back" label={t("common.back")} />
+        )
+      }
+      title={video?.name ?? ""}
+      timecode={formatTimecode(playback.second * 1000)}
+      actions={
+        <>
+          {fullscreen.on && (
+            <IconButton
+              icon="vertical_align_bottom"
+              label={t("player.resetSubtitles")}
+              onClick={() => resetSubtitlePosition(DEFAULT_SUBTITLE_POSITION)}
+            />
+          )}
+          {autopauseButton}
+        </>
+      }
+      subtitle={subtitles ? subtitleBody : null}
+      inspector={selected ? inspector : null}
+      onCloseInspector={closeInspector}
+      controls={controls}
+      error={errorNote}
+      playing={playback.playing}
+      onSurfaceClick={playback.toggle}
+    />
   );
 
   if (layout === "compact-landscape") {
     return (
-      <Immersive
-        back={back}
-        title={video?.name ?? ""}
-        timecode={formatTimecode(playback.second * 1000)}
-        actions={autopauseButton}
-        video={videoEl}
-        subtitle={subtitles ? subtitleBody : null}
-        inspector={selected ? inspector : null}
-        onCloseInspector={closeInspector}
-        controls={
-          <Controls
-            playback={playback}
-            offsetMs={offsetMs}
-            onOffset={setOffset}
-            hasSubtitles={Boolean(subtitles)}
-          />
-        }
-        error={errorNote}
-      />
+      <Immersive>
+        <div className="absolute inset-0">{videoEl}</div>
+        {overlay}
+      </Immersive>
     );
   }
 
@@ -226,13 +282,7 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
             {/* Відео sticky вгорі; шторка інспектора не перекриває його */}
             <div className="sticky top-0 z-10 -mx-4 -mt-4 flex flex-col gap-2 bg-bg pb-2">
               <div className="aspect-video w-full">{videoEl}</div>
-              <Controls
-                className="px-4"
-                playback={playback}
-                offsetMs={offsetMs}
-                onOffset={setOffset}
-                hasSubtitles={Boolean(subtitles)}
-              />
+              {controls}
             </div>
             {errorNote}
             {subtitleCard}
@@ -251,22 +301,32 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
     );
   }
 
+  // ПК: та сама «сцена» стає fixed на весь екран — MediaView не перемонтовується,
+  // тож YouTube / відео продовжують грати з того ж місця.
   return (
     <ScreenShell
       header={header}
       primary={
         <div className="flex flex-col gap-6">
           <Card className="flex flex-col gap-3 p-0! overflow-hidden">
-            <div className="aspect-video w-full">{videoEl}</div>
-            <Controls
-              className="px-4 pb-3"
-              playback={playback}
-              offsetMs={offsetMs}
-              onOffset={setOffset}
-              hasSubtitles={Boolean(subtitles)}
-            />
+            <div
+              className={
+                fullscreen.on
+                  ? "fixed inset-0 z-50 bg-surface-lowest"
+                  : "relative aspect-video w-full"
+              }
+            >
+              {videoEl}
+              {overlay}
+            </div>
+            {!fullscreen.on && (
+              <div className="flex items-center gap-2 pr-2">
+                <div className="min-w-0 flex-1">{controls}</div>
+                {fullscreenButton}
+              </div>
+            )}
           </Card>
-          {errorNote}
+          {!fullscreen.on && errorNote}
           <Card>{subtitleCard}</Card>
         </div>
       }
@@ -278,85 +338,47 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
 
 const EMPTY: never[] = [];
 
-/** Телефон горизонтально: відео на весь екран, оверлеї, інспектор — плаваюча картка справа. */
-function Immersive({
-  back,
-  title,
-  timecode,
-  actions,
-  video,
-  subtitle,
-  inspector,
-  onCloseInspector,
-  controls,
-  error,
-}: {
-  back: string;
-  title: string;
-  timecode: string;
-  actions: React.ReactNode;
-  video: React.ReactNode;
-  subtitle: React.ReactNode;
-  inspector: React.ReactNode;
-  onCloseInspector: () => void;
-  controls: React.ReactNode;
-  error: React.ReactNode;
-}) {
-  const t = useT();
+/** Телефон горизонтально: відео на весь екран поверх навігації. */
+function Immersive({ children }: { children: React.ReactNode }) {
   const { setNavHidden } = useShell();
   useEffect(() => {
     setNavHidden(true);
     return () => setNavHidden(false);
   }, [setNavHidden]);
-
-  return (
-    <div className="fixed inset-0 z-30 bg-surface-lowest">
-      <div className="absolute inset-0">{video}</div>
-      <div className="absolute inset-x-0 top-0 flex items-center gap-3 bg-bg/70 px-[calc(var(--s-4)+var(--safe-left))] py-2">
-        <IconLink to={back} icon="arrow_back" label={t("common.back")} />
-        <span className="min-w-0 flex-1 truncate t-title-md">{title}</span>
-        <MetaLabel className="tabular-nums">{timecode}</MetaLabel>
-        {actions}
-      </div>
-      <div
-        className={cn(
-          "absolute inset-x-0 bottom-0 flex flex-col gap-2 px-[calc(var(--s-4)+var(--safe-left))] pb-[calc(var(--s-2)+var(--safe-bottom))]",
-          // інспектор праворуч — субтитри зсуваються ліворуч, щоб їх не перекривати
-          inspector ? "items-start" : "items-center",
-        )}
-      >
-        {subtitle && (
-          <div
-            className={cn(
-              "rounded-lg bg-surface/85 px-4 py-2",
-              inspector ? "max-w-[56%]" : "max-w-[80%] text-center",
-            )}
-          >
-            {subtitle}
-          </div>
-        )}
-        {error}
-        <div className="w-full rounded-lg bg-bg/70 px-2 py-1">{controls}</div>
-      </div>
-      {inspector && (
-        <Card className="absolute top-16 right-[calc(var(--s-4)+var(--safe-right))] max-h-[calc(100dvh-12rem)] w-[40%] overflow-y-auto">
-          <div className="-mt-2 -mr-2 mb-1 flex items-center justify-between">
-            <MetaLabel>{t("player.inspector.title")}</MetaLabel>
-            <IconButton icon="close" label={t("common.close")} onClick={onCloseInspector} />
-          </div>
-          {inspector}
-        </Card>
-      )}
-    </div>
-  );
+  return <div className="fixed inset-0 z-30 bg-surface-lowest">{children}</div>;
 }
 
-/** Хоткеї плеєра (поза полями вводу): пробіл, ← / →, R, A, Esc. */
+/**
+ * Повний екран плеєра на ПК: вікно Tauri / документ у браузері. Стан синхронізується
+ * з системою (F11, Esc браузера); при виході з плеєра повний екран вимикається.
+ */
+function useFullscreen(available: boolean) {
+  const [on, setOn] = useState(false);
+  useEffect(() => platform.onFullscreenChange(setOn), []);
+  useEffect(() => {
+    if (!available) setOn(false);
+  }, [available]);
+  useEffect(() => () => void platform.setFullscreen(false), []);
+  const set = useCallback((next: boolean) => {
+    setOn(next); // одразу — навіть якщо система відмовила, сцена займе все вікно
+    void platform.setFullscreen(next);
+  }, []);
+  const active = available && on;
+  return {
+    available,
+    on: active,
+    set,
+    toggle: () => set(!active),
+  };
+}
+
+/** Хоткеї плеєра (поза полями вводу): пробіл, ← / →, R, A, F, Esc. */
 function useHotkeys(actions: {
   toggle: () => void;
   repeat: () => void;
   step: (d: 1 | -1) => void;
   autopause: () => void;
+  fullscreen?: () => void;
   escape: () => void;
 }) {
   const ref = useRef(actions);
@@ -388,6 +410,13 @@ function useHotkeys(actions: {
         case "ф":
         case "Ф":
           a.autopause();
+          break;
+        case "f":
+        case "F":
+        case "а":
+        case "А":
+          if (!a.fullscreen) return;
+          a.fullscreen();
           break;
         case "Escape":
           a.escape();

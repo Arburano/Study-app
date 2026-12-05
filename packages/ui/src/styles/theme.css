@@ -116,6 +116,9 @@
 @utility t-subtitle-lg {
   font: var(--t-subtitle-lg);
 }
+@utility t-subtitle-xl {
+  font: var(--t-subtitle-xl);
+}
 
 @utility transition-state {
   transition:

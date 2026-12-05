@@ -2,7 +2,8 @@
  * Спільний інтерфейс керування відео для плеєра: `<video>` (файл, пряме посилання, HLS)
  * і вбудований YouTube. Субтитри, автопауза й хоткеї працюють однаково з обома.
  */
-export type MediaEvent = "play" | "pause" | "seeked" | "meta" | "error";
+/** `unlinked` — вбудований програвач не відповідає на команди (відео грає, але без синхронізації). */
+export type MediaEvent = "play" | "pause" | "seeked" | "meta" | "error" | "unlinked";
 
 export interface MediaController {
   /** Поточна позиція, с. */
@@ -107,6 +108,7 @@ export function youTubeEmbedUrl(id: string, start: number, origin: string): stri
   const params = new URLSearchParams({
     enablejsapi: "1",
     origin,
+    widget_referrer: origin,
     playsinline: "1",
     rel: "0",
     modestbranding: "1",
@@ -143,6 +145,7 @@ export function youTubeController(iframe: HTMLIFrameElement): MediaController {
   // після pause() позиція заморожена до відповіді програвача
   let frozen = false;
   let handshake: ReturnType<typeof setInterval> | undefined;
+  let noLink: ReturnType<typeof setTimeout> | undefined;
 
   const send = (func: string, args: unknown[] = []) =>
     iframe.contentWindow?.postMessage(
@@ -159,7 +162,9 @@ export function youTubeController(iframe: HTMLIFrameElement): MediaController {
   };
 
   const onMessage = (e: MessageEvent) => {
-    if (e.source !== iframe.contentWindow || !YT_ORIGINS.has(e.origin)) return;
+    // Лише домени YouTube; джерело — наш iframe (деякі WebView не віддають `source`).
+    if (!YT_ORIGINS.has(e.origin)) return;
+    if (e.source && e.source !== iframe.contentWindow) return;
     let data: { event?: string; info?: unknown };
     try {
       data = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
@@ -170,6 +175,10 @@ export function youTubeController(iframe: HTMLIFrameElement): MediaController {
       if (!ready) {
         ready = true;
         clearInterval(handshake);
+        clearTimeout(noLink);
+        // Свої клікабельні субтитри замість вбудованих YouTube.
+        send("unloadModule", ["captions"]);
+        send("unloadModule", ["cc"]);
       }
     }
     if (data.event === "onError") emitter.emit("error");
@@ -198,12 +207,20 @@ export function youTubeController(iframe: HTMLIFrameElement): MediaController {
       "*",
     );
   window.addEventListener("message", onMessage);
-  // Рукостискання: повторюємо, доки програвач не відповість.
-  const onLoad = () => {
+  // Рукостискання: повторюємо, доки програвач не відповість (і до, і після події load).
+  const startHandshake = () => {
     listen();
     clearInterval(handshake);
     handshake = setInterval(() => (ready ? clearInterval(handshake) : listen()), 250);
   };
+  const onLoad = () => {
+    startHandshake();
+    clearTimeout(noLink);
+    noLink = setTimeout(() => {
+      if (!ready) emitter.emit("unlinked");
+    }, 10_000);
+  };
+  startHandshake();
   iframe.addEventListener("load", onLoad);
 
   return {
@@ -238,6 +255,7 @@ export function youTubeController(iframe: HTMLIFrameElement): MediaController {
     on: (event, cb) => emitter.on(event, cb),
     destroy: () => {
       clearInterval(handshake);
+      clearTimeout(noLink);
       window.removeEventListener("message", onMessage);
       iframe.removeEventListener("load", onLoad);
       emitter.clear();

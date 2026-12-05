@@ -22,4 +22,8 @@ export interface Platform {
   secrets: SecretStore;
   /** Транспорт до локальної SQLite (відкривається ліниво, один раз). */
   openSql(): Promise<SqlExecutor>;
+  /** Повноекранний режим вікна (плеєр). У браузері — Fullscreen API документа. */
+  setFullscreen(on: boolean): Promise<void>;
+  /** Підписка на вихід/вхід у повний екран ззовні (Esc у браузері, системні жести). */
+  onFullscreenChange(cb: (on: boolean) => void): () => void;
 }

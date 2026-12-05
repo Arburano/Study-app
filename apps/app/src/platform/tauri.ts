@@ -1,5 +1,6 @@
 import type { SqlExecutor, SqlQuery, SqlResult } from "@study/db";
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { LazyStore } from "@tauri-apps/plugin-store";
 import type { Platform } from "./types";
 
@@ -31,4 +32,21 @@ export const tauriPlatform: Platform = {
     set: (key, value) => invoke<void>("secret_set", { key, value }),
   },
   openSql: async () => sql,
+  // Вікно, а не елемент: Fullscreen API у WebView не розгортає саме вікно на весь екран.
+  setFullscreen: (on) => getCurrentWindow().setFullscreen(on),
+  onFullscreenChange: (cb) => {
+    let unlisten: (() => void) | undefined;
+    let closed = false;
+    const win = getCurrentWindow();
+    void win
+      .onResized(async () => cb(await win.isFullscreen()))
+      .then((off) => {
+        if (closed) off();
+        else unlisten = off;
+      });
+    return () => {
+      closed = true;
+      unlisten?.();
+    };
+  },
 };

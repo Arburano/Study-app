@@ -81,7 +81,10 @@ export function SourcePicker({ onReady }: { onReady: () => void }) {
         variant="primary"
         icon="play_arrow"
         disabled={!video}
-        onClick={onReady}
+        onClick={() => {
+          usePlayerSource.getState().confirm();
+          onReady();
+        }}
         className="self-start"
       >
         {t("player.source.watch")}

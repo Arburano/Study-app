@@ -12,6 +12,8 @@ export interface Playback {
   second: number;
   duration: number;
   error: boolean;
+  /** Відео грає, але програвач не відповідає (вбудований YouTube у деяких WebView). */
+  unlinked: boolean;
   toggle: () => void;
   pause: () => void;
   play: () => void;
@@ -38,6 +40,7 @@ export function usePlayback(
   const [second, setSecond] = useState(0);
   const [duration, setDuration] = useState(0);
   const [error, setError] = useState(false);
+  const [unlinked, setUnlinked] = useState(false);
   // Репліка, після якої вже спрацювала автопауза (щоб не зупинятись двічі).
   const pausedAfter = useRef(-1);
   const settings = useRef({ cues, offsetMs, autopause });
@@ -64,6 +67,7 @@ export function usePlayback(
   useEffect(() => {
     if (!media) return;
     setError(false);
+    setUnlinked(false);
     let frame = 0;
     const loop = () => {
       sync();
@@ -87,6 +91,7 @@ export function usePlayback(
         sync(); // стартова позиція (YouTube `t=`) видна ще до відтворення
       }),
       media.on("error", () => setError(true)),
+      media.on("unlinked", () => setUnlinked(true)),
     ];
     return () => {
       cancelAnimationFrame(frame);
@@ -150,6 +155,7 @@ export function usePlayback(
     second,
     duration,
     error,
+    unlinked,
     toggle,
     pause,
     play,

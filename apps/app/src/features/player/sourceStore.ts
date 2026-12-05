@@ -18,6 +18,15 @@ export type VideoSource =
 export interface SubtitleTrack {
   name: string;
   cues: Cue[];
+  /** Відео, з яким субтитри вже дивились (`sourceKey`); null — щойно вибрані, ще не прив'язані. */
+  videoKey: string | null;
+}
+
+/** Стабільний ключ джерела: для позиції перегляду й прив'язки субтитрів. */
+export function sourceKey(video: VideoSource): string {
+  return video.kind === "youtube"
+    ? `youtube:${video.youtubeId}`
+    : `${video.kind}:${video.name}:${video.url}`;
 }
 
 interface PlayerSourceState {
@@ -31,6 +40,18 @@ interface PlayerSourceState {
   /** Повертає кількість реплік (0 — файл не розпізнано, трек не змінюється). */
   setSubtitleText: (name: string, text: string) => number;
   setOffset: (ms: number) => void;
+  /** «Дивитися»: прив'язати щойно вибрані субтитри до поточного відео. */
+  confirm: () => void;
+}
+
+/**
+ * Нове відео: субтитри, з якими дивились попереднє відео, скидаються (інакше до нового
+ * ролика підставлялись би старі). Щойно вибрані (ще не прив'язані) лишаються.
+ */
+function withVideo(state: PlayerSourceState, video: VideoSource): Partial<PlayerSourceState> {
+  const subs = state.subtitles;
+  if (!subs || subs.videoKey === null || subs.videoKey === sourceKey(video)) return { video };
+  return { video, subtitles: null, offsetMs: 0 };
 }
 
 function release(video: VideoSource | null) {
@@ -43,35 +64,48 @@ export const usePlayerSource = create<PlayerSourceState>((set, get) => ({
   offsetMs: 0,
   setVideoFile: (file) => {
     release(get().video);
-    set({ video: { kind: "file", url: URL.createObjectURL(file), name: file.name, revoke: true } });
+    const video: VideoSource = {
+      kind: "file",
+      url: URL.createObjectURL(file),
+      name: file.name,
+      revoke: true,
+    };
+    set(withVideo(get(), video));
   },
   setVideoUrl: (input) => {
     const media = classifyMediaUrl(input);
     if (!media) return false;
     release(get().video);
+    let video: VideoSource;
     if (media.kind === "youtube") {
-      set({
-        video: {
-          kind: "youtube",
-          youtubeId: media.id,
-          start: media.start,
-          name: `YouTube · ${media.id}`,
-          revoke: false,
-        },
-      });
+      video = {
+        kind: "youtube",
+        youtubeId: media.id,
+        start: media.start,
+        name: `YouTube · ${media.id}`,
+        revoke: false,
+      };
     } else {
       const path = new URL(media.url).pathname.split("/").filter(Boolean);
       const name = decodeURIComponent(path.at(-1) ?? media.url);
-      set({ video: { kind: media.kind, url: media.url, name, revoke: false } });
+      video = { kind: media.kind, url: media.url, name, revoke: false };
     }
+    set(withVideo(get(), video));
     return true;
   },
   setSubtitleText: (name, text) => {
     const cues = parseSubtitles(text, name);
-    if (cues.length > 0) set({ subtitles: { name, cues }, offsetMs: 0 });
+    if (cues.length === 0) return 0;
+    set({ subtitles: { name, cues, videoKey: null }, offsetMs: 0 });
     return cues.length;
   },
   setOffset: (offsetMs) => set({ offsetMs }),
+  confirm: () => {
+    const { video, subtitles } = get();
+    if (video && subtitles && subtitles.videoKey === null) {
+      set({ subtitles: { ...subtitles, videoKey: sourceKey(video) } });
+    }
+  },
 }));
 
 /** Посилання, яке плеєр уміє відкрити: файл, HLS (.m3u8) чи YouTube — лише http(s). */

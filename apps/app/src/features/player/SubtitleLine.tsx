@@ -22,12 +22,19 @@ export const SubtitleLine = memo(function SubtitleLine({
   cue: Cue;
   selected: SelectedWord | null;
   onWord: (word: SelectedWord) => void;
-  size?: "md" | "lg";
+  /** md — телефон, lg — ПК і телефон горизонтально, xl — на весь екран. */
+  size?: "md" | "lg" | "xl";
 }) {
   const lines = useMemo(() => cue.text.split("\n").map((line) => tokenize(line)), [cue.text]);
   let counter = 0;
   return (
-    <p className={cn("flex flex-col gap-1", size === "lg" ? "t-title-lg" : "t-title-md")} lang="en">
+    <p
+      className={cn(
+        "flex flex-col gap-1",
+        size === "xl" ? "t-subtitle-xl" : size === "lg" ? "t-subtitle-lg" : "t-subtitle",
+      )}
+      lang="en"
+    >
       {lines.map((tokens, li) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: рядки репліки — фіксовані позиції
         <span key={li} className="flex flex-wrap items-baseline">

@@ -33,4 +33,16 @@ export const webPlatform: Platform = {
     sql ??= openWebSql();
     return sql;
   },
+  async setFullscreen(on) {
+    if (on && !document.fullscreenElement) {
+      await document.documentElement.requestFullscreen().catch(() => undefined);
+    } else if (!on && document.fullscreenElement) {
+      await document.exitFullscreen().catch(() => undefined);
+    }
+  },
+  onFullscreenChange(cb) {
+    const fn = () => cb(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", fn);
+    return () => document.removeEventListener("fullscreenchange", fn);
+  },
 };
