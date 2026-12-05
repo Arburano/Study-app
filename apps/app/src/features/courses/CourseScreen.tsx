@@ -1,4 +1,4 @@
-import { EmptyState, ScreenShell, TabNav, useLayoutClass } from "@study/ui";
+import { Card, EmptyState, Icon, ScreenShell, TabNav, useLayoutClass } from "@study/ui";
 import { RouterLink } from "../../app/RouterLink";
 import {
   type CourseTab,
@@ -67,6 +67,18 @@ export function CourseScreen({ courseId, tab = "overview" }: { courseId: string;
       primary={
         <div className="flex flex-col gap-4">
           <p className="t-body-md text-on-surface-variant">{t(`courses.tabHints.${active}`)}</p>
+          {course.area === "languages" && (active === "overview" || active === "materials") && (
+            <Card className="flex flex-wrap items-center gap-3">
+              <Icon name="smart_display" className="text-on-surface-variant" />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="t-title-md">{t("player.entry.title")}</span>
+                <span className="t-body-md text-on-surface-variant">{t("player.entry.hint")}</span>
+              </div>
+              <ButtonLink to={`/courses/${course.id}/watch`} variant="primary" icon="play_arrow">
+                {t("player.entry.open")}
+              </ButtonLink>
+            </Card>
+          )}
           <PlannedList
             items={modules.map((mod) => ({
               id: mod.key,

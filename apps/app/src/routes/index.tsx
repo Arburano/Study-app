@@ -4,6 +4,7 @@ import { CourseScreen } from "../features/courses/CourseScreen";
 import { CoursesScreen } from "../features/courses/CoursesScreen";
 import { UiKitScreen } from "../features/dev/UiKitScreen";
 import { HomeScreen } from "../features/home/HomeScreen";
+import { PlayerScreen } from "../features/player/PlayerScreen";
 import { PracticeScreen } from "../features/practice/PracticeScreen";
 import { ProgressScreen } from "../features/progress/ProgressScreen";
 import { NotFoundScreen } from "../features/sections/NotFoundScreen";
@@ -23,6 +24,14 @@ const routeTree = rootRoute.addChildren([
     component: function CourseOverviewRoute() {
       const { courseId } = useParams({ from: "/courses/$courseId" });
       return <CourseScreen courseId={courseId} />;
+    },
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/courses/$courseId/watch",
+    component: function PlayerRoute() {
+      const { courseId } = useParams({ from: "/courses/$courseId/watch" });
+      return <PlayerScreen courseId={courseId} />;
     },
   }),
   createRoute({
