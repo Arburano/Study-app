@@ -8,6 +8,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Версія збірки росте з кожним запуском — за нею кнопка «Оновлення» бачить нову версію.
+  APP_VERSION: 0.1.${{ github.run_number }}
+
 jobs:
   check:
     name: Lint · test · web build
@@ -32,8 +36,13 @@ jobs:
           - os: windows-latest
             bundles: nsis
           - os: ubuntu-24.04
-            bundles: deb
+            bundles: deb,appimage
     runs-on: ${{ matrix.os }}
+    env:
+      # Ключ підпису оновлень (minisign). Без нього збірка йде як раніше, але без оновлень.
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      TAURI_UPDATER_PUBKEY: ${{ secrets.TAURI_UPDATER_PUBKEY }}
     steps:
       - uses: actions/checkout@v4
       - if: runner.os == 'Linux'
@@ -47,19 +56,27 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: apps/app/src-tauri }
       - run: pnpm install --frozen-lockfile
+      - run: node scripts/release-config.mjs
       - run: pnpm tauri build --bundles ${{ matrix.bundles }}
       - uses: actions/upload-artifact@v4
         with:
-          name: study-app-${{ matrix.bundles }}
+          name: study-app-${{ runner.os }}
           path: |
             apps/app/src-tauri/target/release/bundle/nsis/*.exe
+            apps/app/src-tauri/target/release/bundle/nsis/*.exe.sig
             apps/app/src-tauri/target/release/bundle/deb/*.deb
+            apps/app/src-tauri/target/release/bundle/appimage/*.AppImage
+            apps/app/src-tauri/target/release/bundle/appimage/*.AppImage.sig
           if-no-files-found: error
 
   android:
     name: Android APK (debug-signed)
     needs: check
     runs-on: ubuntu-latest
+    env:
+      # Постійний debug-keystore (base64): інакше кожна збірка підписана новим ключем
+      # і Android не ставить оновлення поверх установленої версії.
+      ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -77,6 +94,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Android-проєкт поки генерується в CI; закомітимо gen/android, коли знадобляться нативні зміни.
       - run: pnpm tauri android init --ci
+      - run: node scripts/release-config.mjs
+      - name: Stable signing key
+        if: env.ANDROID_KEYSTORE_B64 != ''
+        run: |
+          mkdir -p ~/.android
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          echo "VITE_UPDATES=github" >> "$GITHUB_ENV"
       # Debug-збірка підписана debug-ключем, тож ставиться на телефон без власного keystore.
       - run: pnpm tauri android build --apk --debug --target aarch64
       - uses: actions/upload-artifact@v4
@@ -84,3 +108,33 @@ jobs:
           name: study-app-android-apk
           path: apps/app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
+
+  release:
+    name: GitHub Release (оновлення)
+    needs: [desktop, android]
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      SIGNED: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && secrets.TAURI_UPDATER_PUBKEY != '' }}
+    steps:
+      - if: env.SIGNED != 'true'
+        run: echo "::notice::Немає ключа підпису оновлень — реліз пропущено (docs/ARCHITECTURE.md, «Оновлення»)."
+      - if: env.SIGNED == 'true'
+        uses: actions/checkout@v4
+      - if: env.SIGNED == 'true'
+        uses: actions/download-artifact@v4
+        with: { path: artifacts }
+      - if: env.SIGNED == 'true'
+        name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES: ${{ github.event.head_commit.message }}
+        run: |
+          node scripts/release-assets.mjs artifacts release
+          gh release create "v$APP_VERSION" release/* \
+            --title "Study App $APP_VERSION" \
+            --notes "$RELEASE_NOTES" \
+            --target "$GITHUB_SHA" \
+            --latest

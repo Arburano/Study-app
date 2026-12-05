@@ -377,6 +377,24 @@ export const en: Messages = {
       version: "Version {version}",
       platform: "Platform: {platform}",
     },
+    update: {
+      title: "Updates",
+      hintDesktop: "New versions are built on GitHub after every change.",
+      hintAndroid:
+        "New versions are built on GitHub. The APK downloads in your browser — open it to install.",
+      unavailable:
+        "Updates are only available in builds from GitHub Releases (not in the browser or a local build).",
+      check: "Check for updates",
+      checking: "Checking…",
+      latest: "You have the latest version.",
+      available: "Version {version} is available.",
+      install: "Update and restart",
+      download: "Download APK",
+      installing: "Downloading and installing {version}…",
+      downloading: "Opening the {version} download…",
+      progress: "Downloading the update",
+      error: "Couldn't check for or install the update. Check your connection and try again.",
+    },
   },
   dev: {
     title: "UI kit",

@@ -45,4 +45,11 @@ export const webPlatform: Platform = {
     document.addEventListener("fullscreenchange", fn);
     return () => document.removeEventListener("fullscreenchange", fn);
   },
+  // У браузері оновлюється сам сайт — кнопки немає.
+  updater: {
+    mode: null,
+    currentVersion: async () => __APP_VERSION__,
+    check: async () => null,
+    install: async () => undefined,
+  },
 };

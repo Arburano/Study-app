@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { LazyStore } from "@tauri-apps/plugin-store";
 import type { Platform } from "./types";
+import { tauriUpdater } from "./updater";
 
 // Файл у app_data_dir; автозбереження з дебаунсом 100 мс (типова поведінка плагіна).
 const store = new LazyStore("settings.json");
@@ -49,4 +50,5 @@ export const tauriPlatform: Platform = {
       unlisten?.();
     };
   },
+  updater: tauriUpdater,
 };

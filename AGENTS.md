@@ -98,6 +98,8 @@ pnpm lint             # biome check + tsc для всіх пакетів
 pnpm build:web        # typecheck + vite build → apps/app/dist
 pnpm --filter @study/db generate          # нова міграція після зміни packages/db/src/schema.ts
 pnpm --filter @study/gas-connector build  # services/gas-connector/dist/Code.js для Apps Script
+node scripts/release-config.mjs           # CI: версія 0.1.<run> і ключ оновлень у tauri.conf.json
+node scripts/release-assets.mjs <in> <out> # CI: файли релізу + latest.json для updater
 cargo clippy --manifest-path apps/app/src-tauri/Cargo.toml -- -D warnings
 
 # Скріншоти UI у трьох в'юпортах + помилки консолі (preview має бути запущений):

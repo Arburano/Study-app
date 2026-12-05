@@ -8,8 +8,9 @@ import {
   useSettings,
 } from "../../shared/settings/store";
 import { SyncSection } from "./SyncSection";
+import { UpdateSection } from "./UpdateSection";
 
-/** Налаштування (docs/SCREENS.md, «Бракує макетів»): мова, вигляд, синхронізація, про програму. */
+/** Налаштування (docs/SCREENS.md, «Бракує макетів»): мова, вигляд, синхронізація, про програму й оновлення. */
 export function SettingsScreen() {
   const t = useT();
   const settings = useSettings();
@@ -73,9 +74,9 @@ export function SettingsScreen() {
           <Section title={t("settings.about.section")}>
             <div className="flex flex-col gap-1 py-3">
               <span className="t-title-md">{t("app.name")}</span>
-              <MetaLabel>{t("settings.about.version", { version: __APP_VERSION__ })}</MetaLabel>
               <MetaLabel>{t("settings.about.platform", { platform: platform.kind })}</MetaLabel>
             </div>
+            <UpdateSection />
           </Section>
         </div>
       }

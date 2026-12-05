@@ -11,7 +11,16 @@ pub fn run() {
     tauri::Builder::default()
         // Налаштування інтерфейсу (мова, тема) — файл settings.json у app_data_dir.
         .plugin(tauri_plugin_store::Builder::default().build())
+        // Відкрити APK нового релізу в браузері (оновлення на Android).
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
+            // Оновлення з GitHub Releases і перезапуск після встановлення — лише ПК.
+            #[cfg(desktop)]
+            {
+                app.handle()
+                    .plugin(tauri_plugin_updater::Builder::new().build())?;
+                app.handle().plugin(tauri_plugin_process::init())?;
+            }
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
             app.manage(db::Db::open(&dir.join("study.sqlite"))?);

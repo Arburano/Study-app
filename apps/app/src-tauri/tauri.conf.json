@@ -35,5 +35,14 @@
       "icons/icon.ico"
     ],
     "category": "Education"
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "",
+      "endpoints": ["https://github.com/arburano/study-app/releases/latest/download/latest.json"],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
