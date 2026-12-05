@@ -12,14 +12,38 @@ export interface ScreenHeaderProps {
   actions?: ReactNode;
   /** Великий заголовок (головні екрани розділів) на телефоні. */
   large?: boolean;
+  /** Рядок вкладок під заголовком (TabNav) — розділи сторінки. */
+  tabs?: ReactNode;
 }
 
-export function ScreenHeader({ title, meta, back, actions, large }: ScreenHeaderProps) {
+export function ScreenHeader({ tabs, ...props }: ScreenHeaderProps) {
+  if (!tabs) return <HeaderBar {...props} bordered />;
+  return (
+    <div className="shrink-0 border-b border-outline-variant bg-bg">
+      <HeaderBar {...props} bordered={false} />
+      {tabs}
+    </div>
+  );
+}
+
+function HeaderBar({
+  title,
+  meta,
+  back,
+  actions,
+  large,
+  bordered,
+}: Omit<ScreenHeaderProps, "tabs"> & { bordered: boolean }) {
   const layout = useLayoutClass();
 
   if (layout === "expanded") {
     return (
-      <header className="flex min-h-(--shell-topbar-h) shrink-0 items-center gap-4 border-b border-outline-variant px-6 py-3 pt-[calc(var(--s-3)+var(--safe-top))]">
+      <header
+        className={cn(
+          "flex min-h-(--shell-topbar-h) shrink-0 items-center gap-4 px-6 py-3 pt-[calc(var(--s-3)+var(--safe-top))]",
+          bordered && "border-b border-outline-variant",
+        )}
+      >
         {back}
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4 gap-y-1">
           <h1 className="truncate t-headline-lg">{title}</h1>
@@ -34,7 +58,8 @@ export function ScreenHeader({ title, meta, back, actions, large }: ScreenHeader
   return (
     <header
       className={cn(
-        "flex shrink-0 items-center gap-2 border-b border-outline-variant bg-bg pt-safe",
+        "flex shrink-0 items-center gap-2 bg-bg pt-safe",
+        bordered && "border-b border-outline-variant",
         layout === "compact" ? "px-4" : "px-6",
         compactLarge
           ? "min-h-20 py-3"

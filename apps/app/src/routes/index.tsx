@@ -1,9 +1,12 @@
-import { createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, useParams } from "@tanstack/react-router";
 import { AppLayout } from "../app/AppLayout";
+import { CourseScreen } from "../features/courses/CourseScreen";
+import { CoursesScreen } from "../features/courses/CoursesScreen";
 import { UiKitScreen } from "../features/dev/UiKitScreen";
 import { HomeScreen } from "../features/home/HomeScreen";
+import { PracticeScreen } from "../features/practice/PracticeScreen";
+import { ProgressScreen } from "../features/progress/ProgressScreen";
 import { NotFoundScreen } from "../features/sections/NotFoundScreen";
-import { SectionHubScreen } from "../features/sections/SectionHubScreen";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
 
 // Маршрути тонкі: лише зв'язують URL з екранами фіч.
@@ -11,21 +14,25 @@ const rootRoute = createRootRoute({ component: AppLayout, notFoundComponent: Not
 
 const routeTree = rootRoute.addChildren([
   createRoute({ getParentRoute: () => rootRoute, path: "/", component: HomeScreen }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/courses", component: CoursesScreen }),
   createRoute({
     getParentRoute: () => rootRoute,
-    path: "/lang",
-    component: () => <SectionHubScreen section="lang" />,
+    path: "/courses/$courseId",
+    component: function CourseOverviewRoute() {
+      const { courseId } = useParams({ from: "/courses/$courseId" });
+      return <CourseScreen courseId={courseId} />;
+    },
   }),
   createRoute({
     getParentRoute: () => rootRoute,
-    path: "/learn",
-    component: () => <SectionHubScreen section="learn" />,
+    path: "/courses/$courseId/$tab",
+    component: function CourseTabRoute() {
+      const { courseId, tab } = useParams({ from: "/courses/$courseId/$tab" });
+      return <CourseScreen courseId={courseId} tab={tab} />;
+    },
   }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: "/lab",
-    component: () => <SectionHubScreen section="lab" />,
-  }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/practice", component: PracticeScreen }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/progress", component: ProgressScreen }),
   createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsScreen }),
   createRoute({ getParentRoute: () => rootRoute, path: "/dev/ui", component: UiKitScreen }),
 ]);

@@ -30,8 +30,8 @@ Tauri v2 (Rust) · React 19 + TypeScript strict + Vite · TanStack Router + Quer
 ```
 apps/app/            Tauri-застосунок: src/ (React), src-tauri/ (Rust, міграції, capabilities)
   src/routes/        тонкі маршрути — тільки склеюють фічі
-  src/features/      вертикальні модулі: home, catalog, player, word-inspector, vocab, review,
-                     downloads, courses, lesson, mindmap, body, lab, sync, settings
+  src/features/      вертикальні модулі: home, courses, practice, progress, catalog, player,
+                     word-inspector, vocab, review, downloads, lesson, mindmap, body, lab, settings
   src/platform/      адаптери до Tauri (db, fs, media, sync, secrets) + mock-реалізації
 packages/ui          дизайн-система: примітиви, ScreenShell, Sheet, useLayoutClass
 packages/core        чиста логіка без React/Tauri: субтитри, токенізація, лематизація,

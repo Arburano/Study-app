@@ -22,3 +22,4 @@ export { ScreenHeader, type ScreenHeaderProps } from "./shell/ScreenHeader";
 export { type PaneId, type PaneTab, ScreenShell, type ScreenShellProps } from "./shell/ScreenShell";
 export { Sheet, type SheetProps } from "./shell/Sheet";
 export { useShell } from "./shell/ShellContext";
+export { TabNav, type TabNavItem, type TabNavProps } from "./shell/TabNav";

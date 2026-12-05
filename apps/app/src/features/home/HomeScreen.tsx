@@ -9,18 +9,14 @@ import {
   StatTile,
   useLayoutClass,
 } from "@study/ui";
+import { COURSES, courseUrl } from "../../shared/courses/catalog";
 import { useI18n } from "../../shared/i18n";
 import { ButtonLink, IconLink } from "../../shared/ui/ButtonLink";
 
-type TrackId = "lang" | "learn" | "lab";
-
-const TRACKS: ReadonlyArray<{ id: TrackId; icon: string; to: string }> = [
-  { id: "lang", icon: "play_circle", to: "/lang" },
-  { id: "learn", icon: "school", to: "/learn" },
-  { id: "lab", icon: "memory", to: "/lab" },
-];
-
-/** Головна (docs/SCREENS.md §1). Дані активності з'являться з БД на етапі 2 — поки порожній стан. */
+/**
+ * «Сьогодні» (docs/SCREENS.md §1): що робити зараз, коротко про тиждень, продовжити курс.
+ * Детальна статистика — у «Прогресі». Дані активності з'являться з БД на етапі 2.
+ */
 export function HomeScreen() {
   const { t, locale } = useI18n();
   const layout = useLayoutClass();
@@ -75,29 +71,30 @@ export function HomeScreen() {
 
   const tracks = (
     <section className="flex flex-col gap-3">
-      <SectionHeader
-        title={t("home.learningState")}
-        aside={compact ? undefined : t("home.lastDays")}
-      />
-      {TRACKS.map((track) => (
-        <Card key={track.id} className="flex flex-col gap-3">
+      <SectionHeader title={t("home.myCourses")} aside={compact ? undefined : t("home.lastDays")} />
+      {COURSES.map((course) => (
+        <Card key={course.id} className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="truncate t-title-md">{t(`home.tracks.${track.id}.title`)}</h2>
+            <h2 className="truncate t-title-md">{t(`courses.list.${course.id}.title`)}</h2>
             <MetaLabel>0%</MetaLabel>
           </div>
-          <ProgressBar value={0} label={t(`home.tracks.${track.id}.title`)} />
+          <ProgressBar value={0} label={t(`courses.list.${course.id}.title`)} />
           <div className="flex items-center justify-between gap-3">
-            <p className="t-body-md text-on-surface-variant">
-              {t(`home.tracks.${track.id}.empty`)}
-            </p>
-            {!compact && (
-              <ButtonLink to={track.to} icon={track.icon}>
-                {t("common.open")}
-              </ButtonLink>
-            )}
+            <MetaLabel>{t(`courses.list.${course.id}.meta`)}</MetaLabel>
+            <ButtonLink to={courseUrl(course.id)} icon={course.icon}>
+              {t("common.open")}
+            </ButtonLink>
           </div>
         </Card>
       ))}
+      <div className="flex flex-wrap gap-2">
+        <ButtonLink to="/courses" variant="ghost" icon="school">
+          {t("home.allCourses")}
+        </ButtonLink>
+        <ButtonLink to="/progress" variant="ghost" icon="insights">
+          {t("home.weekReport")}
+        </ButtonLink>
+      </div>
     </section>
   );
 

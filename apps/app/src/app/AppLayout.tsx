@@ -4,11 +4,23 @@ import { useT } from "../shared/i18n";
 import { useAutoSync } from "../shared/sync/useAutoSync";
 import { RouterLink } from "./RouterLink";
 
+// Чотири розділи верхнього рівня — кожен відповідає на одне питання (docs/adr/0003-navigation-courses.md):
+// Сьогодні — що робити зараз? Курси — що я вивчаю? Практика — як закріпити? Прогрес — що я вже знаю?
 const SECTIONS = [
-  { id: "home", to: "/", icon: "space_dashboard", match: (p: string) => p === "/" },
-  { id: "lang", to: "/lang", icon: "play_circle", match: (p: string) => p.startsWith("/lang") },
-  { id: "learn", to: "/learn", icon: "school", match: (p: string) => p.startsWith("/learn") },
-  { id: "lab", to: "/lab", icon: "memory", match: (p: string) => p.startsWith("/lab") },
+  { id: "home", to: "/", icon: "today", match: (p: string) => p === "/" },
+  { id: "courses", to: "/courses", icon: "school", match: (p: string) => p.startsWith("/courses") },
+  {
+    id: "practice",
+    to: "/practice",
+    icon: "exercise",
+    match: (p: string) => p.startsWith("/practice"),
+  },
+  {
+    id: "progress",
+    to: "/progress",
+    icon: "insights",
+    match: (p: string) => p.startsWith("/progress"),
+  },
 ] as const;
 
 export function AppLayout() {

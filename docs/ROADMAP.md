@@ -14,6 +14,7 @@
 - [x] SQLite (rusqlite / sql.js) + Drizzle + міграції; службові колонки, HLC, `sync_outbox`, репозиторії.
 - [x] `services/gas-connector`: `doPost` sync (upsert LWW + append-only + `server_seq`), розгортання через `clasp`; екран налаштувань синхронізації + «Синхронізувати зараз».
 - [ ] Перевірити синхронізацію з реальним Apps Script на ПК і Android (CORS-редирект GAS у WebView).
+- [x] Навігація «Сьогодні · Курси · Практика · Прогрес», сторінка курсу з вкладками (ADR 0003).
 - [ ] Spike: відтворення `.mp4` (локальний, з перемотуванням) і HLS у WebView на Windows, Linux, Android.
 
 ## Етап 1 — Мовний плеєр (2–3 тижні) — перша щоденна користь
