@@ -38,7 +38,7 @@ export function SourcePicker({ onReady }: { onReady: () => void }) {
           className="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            if (urlValid) setVideoUrl(url.trim());
+            if (urlValid) setVideoUrl(url);
           }}
         >
           <Input
@@ -55,7 +55,9 @@ export function SourcePicker({ onReady }: { onReady: () => void }) {
             {t("player.source.useUrl")}
           </Button>
         </form>
-        {video && <Picked icon="movie" name={video.name} />}
+        {video && (
+          <Picked icon={video.kind === "youtube" ? "smart_display" : "movie"} name={video.name} />
+        )}
       </section>
       <section className="flex flex-col gap-3">
         <MetaLabel>{t("player.source.subtitles")}</MetaLabel>

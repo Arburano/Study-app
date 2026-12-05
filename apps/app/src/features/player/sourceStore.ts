@@ -1,4 +1,4 @@
-import { type Cue, parseSubtitles } from "@study/core";
+import { type Cue, classifyMediaUrl, parseSubtitles } from "@study/core";
 import { create } from "zustand";
 
 /**
@@ -6,12 +6,14 @@ import { create } from "zustand";
  * (працює і в браузері, і у WebView Tauri), пряме посилання — як є.
  * Каталог `media` / `media_episode` і відновлення позиції — наступні кроки етапу 1.
  */
-export interface VideoSource {
-  url: string;
-  name: string;
-  /** blob-URL треба звільнити при заміні. */
-  revoke: boolean;
-}
+export type VideoSource =
+  | {
+      kind: "file" | "hls";
+      url: string;
+      name: string /** blob-URL звільнити при заміні. */;
+      revoke: boolean;
+    }
+  | { kind: "youtube"; youtubeId: string; start: number; name: string; revoke: false };
 
 export interface SubtitleTrack {
   name: string;
@@ -24,7 +26,8 @@ interface PlayerSourceState {
   /** Ручне зміщення субтитрів, мс (+ — пізніше). */
   offsetMs: number;
   setVideoFile: (file: File) => void;
-  setVideoUrl: (url: string) => void;
+  /** false — посилання не розпізнано (не http(s)). */
+  setVideoUrl: (url: string) => boolean;
   /** Повертає кількість реплік (0 — файл не розпізнано, трек не змінюється). */
   setSubtitleText: (name: string, text: string) => number;
   setOffset: (ms: number) => void;
@@ -40,12 +43,28 @@ export const usePlayerSource = create<PlayerSourceState>((set, get) => ({
   offsetMs: 0,
   setVideoFile: (file) => {
     release(get().video);
-    set({ video: { url: URL.createObjectURL(file), name: file.name, revoke: true } });
+    set({ video: { kind: "file", url: URL.createObjectURL(file), name: file.name, revoke: true } });
   },
-  setVideoUrl: (url) => {
+  setVideoUrl: (input) => {
+    const media = classifyMediaUrl(input);
+    if (!media) return false;
     release(get().video);
-    const name = decodeURIComponent(new URL(url).pathname.split("/").pop() || url);
-    set({ video: { url, name, revoke: false } });
+    if (media.kind === "youtube") {
+      set({
+        video: {
+          kind: "youtube",
+          youtubeId: media.id,
+          start: media.start,
+          name: `YouTube · ${media.id}`,
+          revoke: false,
+        },
+      });
+    } else {
+      const path = new URL(media.url).pathname.split("/").filter(Boolean);
+      const name = decodeURIComponent(path.at(-1) ?? media.url);
+      set({ video: { kind: media.kind, url: media.url, name, revoke: false } });
+    }
+    return true;
   },
   setSubtitleText: (name, text) => {
     const cues = parseSubtitles(text, name);
@@ -55,12 +74,7 @@ export const usePlayerSource = create<PlayerSourceState>((set, get) => ({
   setOffset: (offsetMs) => set({ offsetMs }),
 }));
 
-/** Пряме посилання на відео: лише http(s). HLS (.m3u8) — наступний крок (hls.js). */
+/** Посилання, яке плеєр уміє відкрити: файл, HLS (.m3u8) чи YouTube — лише http(s). */
 export function isPlayableUrl(value: string): boolean {
-  try {
-    const url = new URL(value.trim());
-    return url.protocol === "https:" || url.protocol === "http:";
-  } catch {
-    return false;
-  }
+  return classifyMediaUrl(value) !== null;
 }

@@ -266,7 +266,7 @@ export const uk = {
       video: "Відео",
       pickVideo: "Вибрати відеофайл",
       url: "Пряме посилання на відео",
-      urlPlaceholder: "https://…/episode.mp4",
+      urlPlaceholder: "https://… (mp4, m3u8, YouTube)",
       useUrl: "Відкрити",
       subtitles: "Субтитри",
       pickSubtitles: "Вибрати субтитри (.srt, .vtt, .ass)",
@@ -277,7 +277,8 @@ export const uk = {
         other: "{count} репліки",
       },
       subtitlesInvalid: "У файлі не знайдено жодної репліки. Підтримуються SRT, WebVTT і ASS.",
-      later: "YouTube, потоки HLS, автопошук субтитрів і каталог серіалів — наступні кроки.",
+      later:
+        "Посилання може вести на файл (mp4, webm), потік HLS (.m3u8) або YouTube. Субтитри до YouTube поки додавайте файлом; автопошук субтитрів і каталог серіалів — наступні кроки.",
       watch: "Дивитися",
     },
     play: "Відтворити",

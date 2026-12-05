@@ -16,6 +16,8 @@ import { courseUrl, findCourse } from "../../shared/courses/catalog";
 import { useT } from "../../shared/i18n";
 import { ButtonLink, IconLink } from "../../shared/ui/ButtonLink";
 import { Controls } from "./Controls";
+import { MediaView } from "./MediaView";
+import type { MediaController } from "./media";
 import { SourcePicker } from "./SourcePicker";
 import { type SelectedWord, SubtitleLine } from "./SubtitleLine";
 import { usePlayerSource } from "./sourceStore";
@@ -67,9 +69,9 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
   const layout = useLayoutClass();
   const { video, subtitles, offsetMs, setOffset } = usePlayerSource();
   const cues = subtitles?.cues ?? EMPTY;
-  const ref = useRef<HTMLVideoElement>(null);
+  const [media, setMedia] = useState<MediaController | null>(null);
   const [autopause, setAutopause] = useState(false);
-  const playback = usePlayback(ref, cues, offsetMs, autopause);
+  const playback = usePlayback(media, cues, offsetMs, autopause);
   const [selected, setSelected] = useState<SelectedWord | null>(null);
   const pausedByTap = useRef(false);
 
@@ -118,17 +120,14 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
   const cue = shownIndex >= 0 ? cues[shownIndex] : undefined;
   const selectedCue = selected ? cues[selected.cueIndex] : undefined;
 
-  const videoEl = (
-    // biome-ignore lint/a11y/useMediaCaption: субтитри показує власний клікабельний рядок
-    <video
-      ref={ref}
-      src={video?.url}
-      playsInline
-      preload="metadata"
-      onClick={playback.toggle}
-      className="h-full w-full bg-surface-lowest object-contain"
+  const videoEl = video ? (
+    <MediaView
+      source={video}
+      title={video.name}
+      onController={setMedia}
+      onSurfaceClick={playback.toggle}
     />
-  );
+  ) : null;
 
   const autopauseButton = (
     <Button
