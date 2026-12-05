@@ -1,6 +1,7 @@
 import { Card, MetaLabel, ScreenShell, SegmentedControl, useLayoutClass } from "@study/ui";
 import type { ReactNode } from "react";
 import { platform } from "../../platform";
+import { DictionaryInstall } from "../../shared/dictionary/DictionaryInstall";
 import { LOCALES, useT } from "../../shared/i18n";
 import {
   type ThemePreference,
@@ -70,6 +71,14 @@ export function SettingsScreen() {
 
           <Section title={t("settings.sync.section")}>
             <SyncSection />
+          </Section>
+
+          <Section title={t("dictionary.title")}>
+            <div className="flex flex-col gap-3 py-3">
+              <p className="t-body-md text-on-surface-variant">{t("dictionary.hint")}</p>
+              <DictionaryInstall manage />
+              <p className="t-body-md text-on-surface-muted">{t("dictionary.attribution")}</p>
+            </div>
           </Section>
 
           <Section title={t("settings.keys.section")}>

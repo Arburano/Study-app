@@ -4,7 +4,15 @@
  * Нову синхронізовану таблицю також додати в SYNCED_TABLES (tables.ts) і перевірити gas-connector.
  */
 import { sql } from "drizzle-orm";
-import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import {
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 /** Службові колонки кожної синхронізованої таблиці. */
 const syncColumns = () => ({
@@ -155,6 +163,37 @@ export const syncOutbox = sqliteTable(
     rev: text("rev").notNull(),
   },
   (t) => [uniqueIndex("sync_outbox_row_rev").on(t.tableName, t.rowId, t.rev)],
+);
+
+/**
+ * Офлайн-словник (пакет `dict-en`, Wiktionary + wordfreq). Локальний: його завантажує кожен
+ * пристрій, не синхронізується. Одна стаття — одне слово/фраза в одній частині мови.
+ */
+export const dictionaryEntry = sqliteTable(
+  "dictionary_entry",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    word: text("word").notNull(),
+    pos: text("pos").notNull(),
+    ipa: text("ipa"),
+    /** JSON string[] — тлумачення англійською (до 3). */
+    glosses: text("glosses").notNull(),
+    /** JSON string[] — переклади українською. */
+    translations: text("translations"),
+    /** Ранг частоти (1 — найчастіше), null — фраза. */
+    rank: integer("rank"),
+  },
+  (t) => [index("dictionary_entry_word_idx").on(t.word)],
+);
+
+/** Форма → лема (caught → catch, went → go). */
+export const dictionaryForm = sqliteTable(
+  "dictionary_form",
+  {
+    form: text("form").notNull(),
+    lemma: text("lemma").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.form, t.lemma] })],
 );
 
 /** Службові значення пристрою: device_id, останній HLC, курсор синхронізації. */

@@ -25,6 +25,8 @@ export const META = {
   hlc: "hlc_last",
   syncCursor: "sync_cursor",
   lastSyncAt: "last_sync_at",
+  /** JSON {built, entries, forms} встановленого словника EN → UK. */
+  dictionary: "dictionary_en",
 } as const;
 
 export async function openStore(

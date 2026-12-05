@@ -1,4 +1,13 @@
 export { createDatabase, type Database } from "./client";
+export {
+  type DictionaryHit,
+  type DictionaryInfo,
+  type DictionarySense,
+  dictionaryInfo,
+  importDictionary,
+  lookupWord,
+  removeDictionary,
+} from "./dictionary";
 export type { SqlExecutor, SqlMethod, SqlQuery, SqlResult } from "./executor";
 export { MIGRATIONS, type Migration, migrate } from "./migrate";
 export {

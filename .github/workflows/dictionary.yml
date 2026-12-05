@@ -1,0 +1,47 @@
+name: Dictionary pack
+
+# Офлайн-словник EN → UK для інспектора слова: Wiktionary (kaikki.org) + частоти wordfreq.
+# Публікується в окремий реліз `dict-en` (не «latest», щоб не плутати з оновленнями застосунку);
+# застосунок завантажує його на вимогу з …/releases/download/dict-en/en-uk.jsonl.gz.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/build-dictionary.mjs
+      - .github/workflows/dictionary.yml
+
+concurrency:
+  group: dictionary
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Frequency list (wordfreq, CC BY-SA 4.0)
+        run: |
+          pip install wordfreq==3.1.1
+          python -c "from wordfreq import top_n_list; open('words.txt','w').write('\n'.join(w for w in top_n_list('en', 80000, wordlist='large') if w.isascii()))"
+          wc -l words.txt
+      - name: Build pack
+        run: |
+          mkdir -p dist
+          curl -fsSL --retry 3 https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz \
+            | gunzip | node scripts/build-dictionary.mjs dist/en-uk.jsonl.gz words.txt
+          ls -la dist
+      - name: Publish to release dict-en
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view dict-en >/dev/null 2>&1; then
+            gh release create dict-en --latest=false --title "Dictionary EN → UK" --target "$GITHUB_SHA" \
+              --notes "Offline dictionary pack for the word inspector. Data: Wiktionary via kaikki.org (CC BY-SA 4.0, GFDL); word frequencies: wordfreq (CC BY-SA 4.0)."
+          fi
+          gh release upload dict-en dist/en-uk.jsonl.gz --clobber

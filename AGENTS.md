@@ -101,6 +101,9 @@ pnpm --filter @study/db generate          # нова міграція після
 pnpm --filter @study/gas-connector build  # services/gas-connector/dist/Code.js для Apps Script
 node scripts/release-config.mjs           # CI: версія 0.1.<run> і ключ оновлень у tauri.conf.json
 node scripts/release-assets.mjs <in> <out> # CI: файли релізу + latest.json для updater
+# CI (dictionary.yml): пакет словника EN → UK з Kaikki + wordfreq-списку → реліз dict-en
+curl -sL https://kaikki.org/dictionary/English/kaikki.org-dictionary-English.jsonl.gz | gunzip | node scripts/build-dictionary.mjs out.jsonl.gz words.txt
+VITE_DICTIONARY_URL=http://127.0.0.1:8765/en-uk.jsonl.gz pnpm build:web   # словник з локального сервера (потрібен CORS)
 cargo clippy --manifest-path apps/app/src-tauri/Cargo.toml -- -D warnings
 
 # Скріншоти UI у трьох в'юпортах + помилки консолі (preview має бути запущений):

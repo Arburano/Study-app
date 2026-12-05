@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Drawer } from "vaul";
 import { cn } from "../cn";
 import { useLayoutClass } from "../layout/LayoutProvider";
@@ -18,6 +18,11 @@ export interface SheetProps {
    * щоб плеєр лишався видимим і керованим).
    */
   modal?: boolean;
+  /**
+   * Висота bottom sheet на телефоні: `tall` — до 85% екрана; `half` — до 40%, щоб над
+   * шторкою лишались відео, контроли й субтитри (інспектор слова).
+   */
+  size?: "tall" | "half";
 }
 
 /**
@@ -32,9 +37,21 @@ export function Sheet({
   closeLabel,
   children,
   modal = true,
+  size = "tall",
 }: SheetProps) {
   const layout = useLayoutClass();
   const bottom = layout === "compact";
+
+  // Немодальна шторка, відкрита ззовні (`open` змінився не жестом): Radix ставить на body
+  // pointer-events: none, а vaul знімає його лише для власних відкриттів — фон (субтитри,
+  // контроли плеєра) переставав реагувати на дотик.
+  useEffect(() => {
+    if (!open || modal) return;
+    const frame = requestAnimationFrame(() => {
+      document.body.style.pointerEvents = "auto";
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open, modal]);
 
   return (
     <Drawer.Root
@@ -49,7 +66,10 @@ export function Sheet({
           className={cn(
             "fixed z-50 flex flex-col border-outline-variant bg-surface text-on-surface outline-none",
             bottom
-              ? "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-xl border-t pb-safe"
+              ? cn(
+                  "inset-x-0 bottom-0 rounded-t-xl border-t pb-safe",
+                  size === "half" ? "max-h-[40dvh]" : "max-h-[85dvh]",
+                )
               : "inset-y-0 right-0 w-[min(var(--inspector-w),90vw)] border-l pt-safe pr-safe",
           )}
         >

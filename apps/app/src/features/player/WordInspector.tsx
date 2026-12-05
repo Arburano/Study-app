@@ -1,11 +1,12 @@
 import { type Cue, formatTimecode } from "@study/core";
 import { Button, IconButton, MetaLabel } from "@study/ui";
 import { useT } from "../../shared/i18n";
+import { DictionaryCard } from "./DictionaryCard";
 import type { SelectedWord } from "./SubtitleLine";
 
 /**
- * Інспектор слова (перший зріз): слово, репліка, таймкод. Лема, IPA, переклад у контексті
- * й «+ В словник» з'являться з офлайн-словником і ШІ (етапи 1–2).
+ * Інспектор слова: стаття офлайн-словника (лема, IPA, переклад, тлумачення), репліка й таймкод.
+ * Переклад у контексті від ШІ й «+ В словник» — наступні зрізи.
  */
 export function WordInspector({
   word,
@@ -32,16 +33,35 @@ export function WordInspector({
       </div>
     );
   }
+  // Телефон: дії першими — шторка низька, стаття прокручується під ними.
+  const actions = (
+    <div className="flex flex-wrap gap-2">
+      {dense ? (
+        <IconButton
+          icon="replay"
+          label={t("player.repeat")}
+          variant="secondary"
+          onClick={onRepeat}
+        />
+      ) : (
+        <Button icon="replay" onClick={onRepeat}>
+          {t("player.repeat")}
+        </Button>
+      )}
+      <Button variant="primary" icon="play_arrow" onClick={onResume}>
+        {t("player.resume")}
+      </Button>
+    </div>
+  );
   return (
     <div className="flex flex-col gap-4">
+      {dense && actions}
       {!dense && (
         <MetaLabel>
           {t("player.inspector.title")} · {t("player.paused")}
         </MetaLabel>
       )}
-      <span className="t-headline-md break-words" lang="en">
-        {word.norm}
-      </span>
+      <DictionaryCard word={word} cue={cue} dense={dense} />
       {!dense && (
         <div className="flex flex-col gap-1 rounded-md border border-outline-variant p-3">
           <MetaLabel>
@@ -52,24 +72,7 @@ export function WordInspector({
           </p>
         </div>
       )}
-      {!dense && <p className="t-body-md text-on-surface-variant">{t("player.inspector.soon")}</p>}
-      <div className="flex flex-wrap gap-2">
-        {dense ? (
-          <IconButton
-            icon="replay"
-            label={t("player.repeat")}
-            variant="secondary"
-            onClick={onRepeat}
-          />
-        ) : (
-          <Button icon="replay" onClick={onRepeat}>
-            {t("player.repeat")}
-          </Button>
-        )}
-        <Button variant="primary" icon="play_arrow" onClick={onResume}>
-          {t("player.resume")}
-        </Button>
-      </div>
+      {!dense && actions}
     </div>
   );
 }

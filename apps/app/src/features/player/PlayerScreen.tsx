@@ -318,12 +318,15 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
             </div>
             {errorNote}
             {subtitleCard}
+            {/* Місце під шторкою: щоб субтитри можна було прокрутити над нею */}
+            {selected && <div aria-hidden="true" className="h-[40dvh] shrink-0" />}
             <Sheet
               open={Boolean(selected)}
               onOpenChange={(open) => !open && closeInspector()}
               title={t("player.inspector.title")}
               closeLabel={t("common.close")}
               modal={false}
+              size="half"
             >
               {inspector}
             </Sheet>
