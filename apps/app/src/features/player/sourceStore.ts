@@ -47,6 +47,8 @@ interface PlayerSourceState {
   setVideoUrl: (url: string) => boolean;
   /** Повертає кількість реплік (0 — файл не розпізнано, трек не змінюється). */
   setSubtitleText: (name: string, text: string) => number;
+  /** Уже розібрані репліки (наприклад, доріжка YouTube). */
+  setSubtitleCues: (name: string, cues: Cue[]) => number;
   setOffset: (ms: number) => void;
   /** «Дивитися»: прив'язати щойно вибрані субтитри до поточного відео. */
   confirm: () => void;
@@ -104,6 +106,11 @@ export const usePlayerSource = create<PlayerSourceState>((set, get) => ({
   },
   setSubtitleText: (name, text) => {
     const cues = parseSubtitles(text, name);
+    if (cues.length === 0) return 0;
+    set({ subtitles: { name, cues, videoKey: null }, offsetMs: 0 });
+    return cues.length;
+  },
+  setSubtitleCues: (name, cues) => {
     if (cues.length === 0) return 0;
     set({ subtitles: { name, cues, videoKey: null }, offsetMs: 0 });
     return cues.length;

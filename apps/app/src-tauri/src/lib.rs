@@ -3,6 +3,8 @@
 
 mod db;
 mod secrets;
+#[cfg(desktop)]
+mod ytdlp;
 
 use tauri::Manager;
 
@@ -27,12 +29,32 @@ pub fn run() {
             app.manage(secrets::Secrets::new(dir.join("secrets.json")));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
-            db::db_execute,
-            db::db_batch,
-            secrets::secret_get,
-            secrets::secret_set
-        ])
+        .invoke_handler(handlers())
         .run(tauri::generate_context!())
         .expect("error while running Study App");
+}
+
+/// Команди для фронтенду (лише через apps/app/src/platform/). yt-dlp — тільки на ПК.
+#[cfg(desktop)]
+fn handlers() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static {
+    tauri::generate_handler![
+        db::db_execute,
+        db::db_batch,
+        secrets::secret_get,
+        secrets::secret_set,
+        ytdlp::ytdlp_version,
+        ytdlp::ytdlp_install,
+        ytdlp::youtube_captions,
+        ytdlp::youtube_caption
+    ]
+}
+
+#[cfg(mobile)]
+fn handlers() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Send + Sync + 'static {
+    tauri::generate_handler![
+        db::db_execute,
+        db::db_batch,
+        secrets::secret_get,
+        secrets::secret_set
+    ]
 }

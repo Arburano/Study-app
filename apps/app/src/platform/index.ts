@@ -5,4 +5,12 @@ import { webPlatform } from "./web";
 
 /** Єдине місце, де застосунок дізнається, на чому працює. Фічі імпортують тільки `platform`. */
 export const platform: Platform = isTauri() ? tauriPlatform : webPlatform;
-export type { AppUpdate, KeyValueStore, Platform, SecretStore, Updater } from "./types";
+export type {
+  AppUpdate,
+  CaptionTrack,
+  KeyValueStore,
+  Platform,
+  SecretStore,
+  Updater,
+  YouTubeTools,
+} from "./types";

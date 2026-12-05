@@ -52,4 +52,11 @@ export const webPlatform: Platform = {
     check: async () => null,
     install: async () => undefined,
   },
+  youtube: {
+    available: false,
+    toolVersion: async () => null,
+    installTool: () => Promise.reject(new Error("unavailable")),
+    captions: () => Promise.reject(new Error("unavailable")),
+    caption: () => Promise.reject(new Error("unavailable")),
+  },
 };

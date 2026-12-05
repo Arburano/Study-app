@@ -34,6 +34,26 @@ export interface Updater {
   install(onProgress: (progress: number | null) => void): Promise<void>;
 }
 
+/** Доріжка субтитрів YouTube. */
+export interface CaptionTrack {
+  lang: string;
+  name: string;
+  /** Автоматичні (розпізнавання мовлення), а не від автора. */
+  auto: boolean;
+}
+
+/** Субтитри YouTube через yt-dlp (ПК); Android — пізніше через NewPipe, у браузері — немає. */
+export interface YouTubeTools {
+  available: boolean;
+  /** Версія yt-dlp; null — ще не завантажено. */
+  toolVersion(): Promise<string | null>;
+  /** Завантажити або оновити yt-dlp (з перевіркою SHA-256). Повертає версію. */
+  installTool(): Promise<string>;
+  captions(videoId: string): Promise<CaptionTrack[]>;
+  /** Текст доріжки у форматі json3 (`parseYouTubeJson3`). */
+  caption(videoId: string, lang: string, auto: boolean): Promise<string>;
+}
+
 export interface Platform {
   kind: "web" | "tauri";
   /** Префікс device_id: `pc`, `android`, `web`. */
@@ -47,4 +67,5 @@ export interface Platform {
   /** Підписка на вихід/вхід у повний екран ззовні (Esc у браузері, системні жести). */
   onFullscreenChange(cb: (on: boolean) => void): () => void;
   updater: Updater;
+  youtube: YouTubeTools;
 }

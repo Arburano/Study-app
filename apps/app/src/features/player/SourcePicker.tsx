@@ -1,8 +1,10 @@
 import { Button, Card, Icon, Input, MetaLabel } from "@study/ui";
 import { type ChangeEvent, type ReactNode, useId, useState } from "react";
+import { platform } from "../../platform";
 import { useT } from "../../shared/i18n";
 import { RecentList } from "./RecentList";
 import { isPlayableUrl, usePlayerSource } from "./sourceStore";
+import { YouTubeCaptions } from "./YouTubeCaptions";
 
 /** Вибір відео (файл або пряме посилання) і субтитрів (SRT / VTT / ASS). */
 export function SourcePicker({ onReady }: { onReady: () => void }) {
@@ -63,6 +65,9 @@ export function SourcePicker({ onReady }: { onReady: () => void }) {
       </section>
       <section className="flex flex-col gap-3">
         <MetaLabel>{t("player.source.subtitles")}</MetaLabel>
+        {video?.kind === "youtube" && platform.youtube.available && (
+          <YouTubeCaptions videoId={video.youtubeId} />
+        )}
         <FileButton accept=".srt,.vtt,.ass,.ssa,text/vtt" icon="subtitles" onChange={onSubtitle}>
           {t("player.source.pickSubtitles")}
         </FileButton>

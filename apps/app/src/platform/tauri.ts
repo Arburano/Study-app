@@ -2,7 +2,7 @@ import type { SqlExecutor, SqlQuery, SqlResult } from "@study/db";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { LazyStore } from "@tauri-apps/plugin-store";
-import type { Platform } from "./types";
+import type { CaptionTrack, Platform } from "./types";
 import { tauriUpdater } from "./updater";
 
 // Файл у app_data_dir; автозбереження з дебаунсом 100 мс (типова поведінка плагіна).
@@ -51,4 +51,12 @@ export const tauriPlatform: Platform = {
     };
   },
   updater: tauriUpdater,
+  // yt-dlp — лише ПК (src-tauri/src/ytdlp.rs); на Android команд немає.
+  youtube: {
+    available: !/android/i.test(navigator.userAgent),
+    toolVersion: () => invoke<string | null>("ytdlp_version"),
+    installTool: () => invoke<string>("ytdlp_install"),
+    captions: (id) => invoke<CaptionTrack[]>("youtube_captions", { id }),
+    caption: (id, lang, auto) => invoke<string>("youtube_caption", { id, lang, auto }),
+  },
 };

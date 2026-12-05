@@ -61,16 +61,16 @@
 
 ### Нативні частини
 
-| Платформа | Що                                                         | Як                                                                                                                                                                        |
-| --------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ПК        | Завантаження YouTube/HLS, ремукс у `.mp4`, витяг субтитрів | sidecar-и `yt-dlp`, `ffmpeg` (`tauri-plugin-shell`, конфіг `externalBin`)                                                                                                 |
-| ПК        | Компіляція Arduino-скетчів офлайн                          | опційний sidecar `arduino-cli` → `.hex` для avr8js                                                                                                                        |
-| ПК        | Таймер синхронізації                                       | Rust-задача (tokio interval) поки додаток відкритий + при старті/закритті                                                                                                 |
-| Android   | YouTube (пошук, потоки, доріжки субтитрів)                 | Kotlin-плагін `tauri-plugin-media` з **NewPipeExtractor**                                                                                                                 |
-| Android   | Фонове завантаження + ремукс HLS → `.mp4`                  | WorkManager + ремукс (FFmpegKit офіційно знятий з підтримки у 2025 → брати підтримуваний форк або Media3 Transformer; **перевірити на старті етапу**)                     |
-| Android   | Синхронізація раз на годину у фоні                         | Етап 1: при старті/resume/pause + щогодини поки відкрито. Пізніше: WorkManager (`NetworkType.CONNECTED`) у Kotlin, який читає ту саму SQLite                              |
-| Android   | Компіляція Arduino                                         | онлайн-компілятор (Wokwi Hexi API) або `arduino-cli` на ПК у домашній мережі; офлайн — бібліотека передкомпільованих `.hex` уроків                                        |
-| Обидві    | Секрети (ключ GAS, ключ Gemini)                            | команди `secret_get` / `secret_set`: поки файл `secrets.json` (0600) у каталозі даних; далі — `keyring` (ПК) / Android Keystore ([ADR 0002](adr/0002-secrets-storage.md)) |
+| Платформа | Що                                                         | Як                                                                                                                                                                              |
+| --------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ПК        | Завантаження YouTube/HLS, ремукс у `.mp4`, витяг субтитрів | `yt-dlp`, `ffmpeg` — завантажуються за потреби в `app_data_dir/tools` з перевіркою SHA-256 і запускаються з Rust (ADR 0004; зараз — субтитри YouTube, `src-tauri/src/ytdlp.rs`) |
+| ПК        | Компіляція Arduino-скетчів офлайн                          | опційний sidecar `arduino-cli` → `.hex` для avr8js                                                                                                                              |
+| ПК        | Таймер синхронізації                                       | Rust-задача (tokio interval) поки додаток відкритий + при старті/закритті                                                                                                       |
+| Android   | YouTube (пошук, потоки, доріжки субтитрів)                 | Kotlin-плагін `tauri-plugin-media` з **NewPipeExtractor**                                                                                                                       |
+| Android   | Фонове завантаження + ремукс HLS → `.mp4`                  | WorkManager + ремукс (FFmpegKit офіційно знятий з підтримки у 2025 → брати підтримуваний форк або Media3 Transformer; **перевірити на старті етапу**)                           |
+| Android   | Синхронізація раз на годину у фоні                         | Етап 1: при старті/resume/pause + щогодини поки відкрито. Пізніше: WorkManager (`NetworkType.CONNECTED`) у Kotlin, який читає ту саму SQLite                                    |
+| Android   | Компіляція Arduino                                         | онлайн-компілятор (Wokwi Hexi API) або `arduino-cli` на ПК у домашній мережі; офлайн — бібліотека передкомпільованих `.hex` уроків                                              |
+| Обидві    | Секрети (ключ GAS, ключ Gemini)                            | команди `secret_get` / `secret_set`: поки файл `secrets.json` (0600) у каталозі даних; далі — `keyring` (ПК) / Android Keystore ([ADR 0002](adr/0002-secrets-storage.md))       |
 
 ### Хмара (без власного сервера)
 
@@ -107,7 +107,6 @@ Study-app/
 │           ├── src/             # Rust: команди, sync-таймер, sidecar-оркестрація, HLC
 │           ├── migrations/      # SQL-міграції (генеруються з Drizzle)
 │           ├── capabilities/    # дозволи Tauri
-│           ├── binaries/        # sidecar-и yt-dlp/ffmpeg (не комітити — завантажує скрипт)
 │           └── gen/android/     # згенерований Android-проєкт
 ├── packages/
 │   ├── ui/                      # дизайн-система: src/styles/tokens.css (джерело правди), theme.css, примітиви, shell-и, layout-класи, Sheet
@@ -306,6 +305,7 @@ Study-app/
 - Весь вміст ззовні (субтитри, сторінки, ШІ-HTML) — недовірений: санітизація HTML уроків (DOMPurify), ШІ-демо лише в пісочниці.
 - CSP вікна (`tauri.conf.json`): `frame-src https://www.youtube-nocookie.com` — лише вбудований YouTube у плеєрі (iframe з `sandbox="allow-scripts allow-same-origin allow-presentation"`, керування через postMessage; скрипт `iframe_api` у наш документ не вантажиться, повідомлення приймаються тільки від цього iframe і доменів YouTube); `worker-src 'self' blob:` — воркер hls.js. Мережеві джерела відео — лише `https:` (`media-src`, `connect-src`); пряме `http://` посилання працює в браузерній версії, але не в Tauri.
 - APK підписується власним keystore (зберігати поза репозиторієм).
+- Зовнішні інструменти (yt-dlp) — лише з офіційного релізу з перевіркою SHA-256, у каталозі даних застосунку; процес запускається з Rust без оболонки, з перевіреними аргументами (ADR 0004).
 - Capabilities оновлень: `opener:allow-open-url` лише для `https://github.com/arburano/study-app/releases/*`; на ПК (окремий файл `capabilities/desktop.json`) — `updater:default` і `process:allow-restart`.
 
 ### Оновлення з GitHub Releases
