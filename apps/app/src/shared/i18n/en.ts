@@ -273,6 +273,11 @@ export const en: Messages = {
     videoError: "Couldn't play this video. The format may not be supported on this device.",
     youtubeUnlinked:
       "The YouTube player isn't responding to commands in this window: buttons, time and subtitles are out of sync. Use the player's own controls.",
+    resumed: "Resumed from {time}",
+    fromStart: "From the start",
+    recent: "Continue watching",
+    recentLocal: "Pick this file again to continue from {time}",
+    recentWatched: "Watched",
     fullscreen: "Full screen",
     fullscreenExit: "Exit full screen",
     moveSubtitles: "Drag the subtitles (or use arrow keys when the handle is focused)",

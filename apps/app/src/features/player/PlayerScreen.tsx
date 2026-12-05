@@ -24,6 +24,7 @@ import { StageOverlay } from "./StageOverlay";
 import { type SelectedWord, SubtitleLine } from "./SubtitleLine";
 import { usePlayerSource } from "./sourceStore";
 import { usePlayback } from "./usePlayback";
+import { useWatchProgress } from "./useWatchProgress";
 import { WordInspector } from "./WordInspector";
 
 /** Мовний плеєр курсу: вибір джерела → відео з клікабельними субтитрами (docs/SCREENS.md §2). */
@@ -79,6 +80,16 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
   const [selected, setSelected] = useState<SelectedWord | null>(null);
   const pausedByTap = useRef(false);
   const fullscreen = useFullscreen(layout === "expanded" || layout === "medium");
+  const watch = useWatchProgress(video, media, playback.playing);
+  // Підказка «Продовжено з …» зникає через 10 с.
+  const [resumeNoteHidden, setResumeNoteHidden] = useState(false);
+  useEffect(() => {
+    setResumeNoteHidden(false);
+    if (watch.resumedFromMs === null) return;
+    const timer = setTimeout(() => setResumeNoteHidden(true), 10_000);
+    return () => clearTimeout(timer);
+  }, [watch.resumedFromMs]);
+  const resumeNote = resumeNoteHidden ? null : watch.resumedFromMs;
 
   // Відтворення знову пішло (кнопкою чи пробілом) — вибір слова знімається.
   useEffect(() => {
@@ -194,6 +205,22 @@ function PlayerView({ back, onPickFiles }: { back: string; onPickFiles: () => vo
     <p className="t-body-md text-on-surface-variant" role="status">
       {t("player.youtubeUnlinked")}
     </p>
+  ) : resumeNote ? (
+    <div className="flex flex-wrap items-center gap-3" role="status">
+      <span className="t-body-md text-on-surface-variant">
+        {t("player.resumed", { time: formatTimecode(resumeNote) })}
+      </span>
+      <Button
+        variant="ghost"
+        icon="restart_alt"
+        onClick={() => {
+          watch.restart();
+          setResumeNoteHidden(true);
+        }}
+      >
+        {t("player.fromStart")}
+      </Button>
+    </div>
   ) : null;
 
   const controls = (

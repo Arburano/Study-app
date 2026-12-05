@@ -179,9 +179,9 @@ Study-app/
 
 **Медіа і мови**
 
-- `media` — `kind` (movie / series / anime / youtube / local / url), `tmdb_id`, `anilist_id`, `youtube_id`, `title`, `poster_url`, `year`.
+- `media` — `kind` (movie / series / anime / youtube / local / url), `tmdb_id`, `anilist_id`, `youtube_id`, `title`, `poster_url`, `year`, `source_ref` (URL для `url`, `ім'я|розмір` файлу для `local` — щоб упізнати те саме джерело знову; міграція 0002).
 - `media_episode` — `media_id`, `season`, `number`, `title`, `duration_ms`.
-- `media_progress` — `episode_id`, `position_ms`, `finished`, `last_watched_at`.
+- `media_progress` — `episode_id`, `position_ms`, `finished`, `last_watched_at`. Плеєр пише позицію раз на 10 с, на паузі й при виході; продовжує на 3 с раніше; «переглянуто» — ≥ 95% (для відео від 10 хв — ще й останні 30 с), правила в `packages/core/src/media/progress.ts`. Час перегляду — `activity_log` з `kind = watch`.
 - `subtitle_track` — `episode_id`, `lang`, `source` (wyzie/subdl/opensubtitles/embedded/whisper/manual), `offset_ms`, `file_ref` (відносний шлях до `.json` cues).
 - `episode_analysis` — `episode_id`, `known_pct`, `cefr_range`, `top_new_words` (JSON) — кеш, можна перерахувати.
 - `vocab_word` — `lemma`, `pos`, `cefr`, `freq_rank`, `status` (unknown / learning / known / ignored), `is_phrase`.

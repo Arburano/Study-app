@@ -2,15 +2,17 @@ import { type Cue, classifyMediaUrl, parseSubtitles } from "@study/core";
 import { create } from "zustand";
 
 /**
- * Вибране джерело для плеєра на час сесії. Поки без БД: локальний файл стає blob-URL
- * (працює і в браузері, і у WebView Tauri), пряме посилання — як є.
- * Каталог `media` / `media_episode` і відновлення позиції — наступні кроки етапу 1.
+ * Вибране джерело для плеєра на час сесії: локальний файл стає blob-URL (працює і в браузері,
+ * і у WebView Tauri), пряме посилання — як є. Історія й позиція перегляду — у БД (history.ts).
  */
 export type VideoSource =
   | {
       kind: "file" | "hls";
       url: string;
-      name: string /** blob-URL звільнити при заміні. */;
+      name: string;
+      /** Розмір локального файлу, байти (разом з ім'ям впізнає той самий файл наступного разу). */
+      size?: number;
+      /** blob-URL звільнити при заміні. */
       revoke: boolean;
     }
   | { kind: "youtube"; youtubeId: string; start: number; name: string; revoke: false };
@@ -22,11 +24,17 @@ export interface SubtitleTrack {
   videoKey: string | null;
 }
 
-/** Стабільний ключ джерела: для позиції перегляду й прив'язки субтитрів. */
+/** Як джерело записується в `media` (kind + `youtube_id` / `source_ref`). */
+export function mediaRef(video: VideoSource): { kind: "youtube" | "local" | "url"; ref: string } {
+  if (video.kind === "youtube") return { kind: "youtube", ref: video.youtubeId };
+  if (video.revoke) return { kind: "local", ref: `${video.name}|${video.size ?? 0}` };
+  return { kind: "url", ref: video.url };
+}
+
+/** Стабільний ключ джерела: для прив'язки субтитрів до відео. */
 export function sourceKey(video: VideoSource): string {
-  return video.kind === "youtube"
-    ? `youtube:${video.youtubeId}`
-    : `${video.kind}:${video.name}:${video.url}`;
+  const { kind, ref } = mediaRef(video);
+  return `${kind}:${ref}`;
 }
 
 interface PlayerSourceState {
@@ -68,6 +76,7 @@ export const usePlayerSource = create<PlayerSourceState>((set, get) => ({
       kind: "file",
       url: URL.createObjectURL(file),
       name: file.name,
+      size: file.size,
       revoke: true,
     };
     set(withVideo(get(), video));

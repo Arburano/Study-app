@@ -27,6 +27,8 @@ export const media = sqliteTable("media", {
   anilistId: integer("anilist_id"),
   youtubeId: text("youtube_id"),
   posterUrl: text("poster_url"),
+  /** Як знайти джерело знову: URL для `url`, «ім'я|розмір» файлу для `local`. */
+  sourceRef: text("source_ref"),
 });
 
 export const mediaEpisode = sqliteTable(

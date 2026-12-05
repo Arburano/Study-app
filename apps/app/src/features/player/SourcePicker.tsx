@@ -1,6 +1,7 @@
 import { Button, Card, Icon, Input, MetaLabel } from "@study/ui";
 import { type ChangeEvent, type ReactNode, useId, useState } from "react";
 import { useT } from "../../shared/i18n";
+import { RecentList } from "./RecentList";
 import { isPlayableUrl, usePlayerSource } from "./sourceStore";
 
 /** Вибір відео (файл або пряме посилання) і субтитрів (SRT / VTT / ASS). */
@@ -21,6 +22,7 @@ export function SourcePicker({ onReady }: { onReady: () => void }) {
 
   return (
     <Card className="flex flex-col gap-6">
+      <RecentList onOpen={onReady} />
       <section className="flex flex-col gap-3">
         <MetaLabel>{t("player.source.video")}</MetaLabel>
         <FileButton
