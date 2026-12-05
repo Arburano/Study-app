@@ -1,8 +1,8 @@
 name: Dictionary pack
 
 # Офлайн-словник EN → UK для інспектора слова: Wiktionary (kaikki.org) + частоти wordfreq.
-# Публікується в окремий реліз `dict-en` (не «latest», щоб не плутати з оновленнями застосунку);
-# застосунок завантажує його на вимогу з …/releases/download/dict-en/en-uk.jsonl.gz.
+# Публікується в окремий реліз `dict-en` — prerelease, щоб ніколи не ставав «latest» (оновлення
+# застосунку беруть releases/latest); застосунок завантажує його на вимогу з …/releases/download/dict-en/en-uk.jsonl.gz.
 on:
   workflow_dispatch:
   push:
@@ -41,7 +41,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ! gh release view dict-en >/dev/null 2>&1; then
-            gh release create dict-en --latest=false --title "Dictionary EN → UK" --target "$GITHUB_SHA" \
+            gh release create dict-en --prerelease --latest=false --title "Dictionary EN → UK" --target "$GITHUB_SHA" \
               --notes "Offline dictionary pack for the word inspector. Data: Wiktionary via kaikki.org (CC BY-SA 4.0, GFDL); word frequencies: wordfreq (CC BY-SA 4.0)."
           fi
+          gh release edit dict-en --prerelease --latest=false
           gh release upload dict-en dist/en-uk.jsonl.gz --clobber
