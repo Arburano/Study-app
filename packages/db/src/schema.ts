@@ -126,6 +126,21 @@ export const activityLog = sqliteTable(
   (t) => [index("activity_log_at_idx").on(t.at)],
 );
 
+/** Append-only: спроби тренувань (увага, пам'ять, логіка, швидкість). */
+export const trainingAttempt = sqliteTable(
+  "training_attempt",
+  {
+    ...syncColumns(),
+    exercise: text("exercise").notNull(), // ExerciseId з @study/core
+    score: real("score").notNull(), // одиниця — у каталозі вправ (секунди / span / правильні)
+    level: integer("level"),
+    mistakes: integer("mistakes").notNull().default(0),
+    durationMs: integer("duration_ms").notNull(),
+    at: integer("at").notNull(),
+  },
+  (t) => [index("training_attempt_exercise_idx").on(t.exercise, t.at)],
+);
+
 // ── Локальні (не синхронізуються) ────────────────────────────────────────
 
 /** Черга змін для відправки. Один запис на кожну локальну зміну. */

@@ -8,6 +8,8 @@ import { PracticeScreen } from "../features/practice/PracticeScreen";
 import { ProgressScreen } from "../features/progress/ProgressScreen";
 import { NotFoundScreen } from "../features/sections/NotFoundScreen";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
+import { ExerciseScreen } from "../features/training/ExerciseScreen";
+import { TrainingScreen } from "../features/training/TrainingScreen";
 
 // Маршрути тонкі: лише зв'язують URL з екранами фіч.
 const rootRoute = createRootRoute({ component: AppLayout, notFoundComponent: NotFoundScreen });
@@ -32,6 +34,15 @@ const routeTree = rootRoute.addChildren([
     },
   }),
   createRoute({ getParentRoute: () => rootRoute, path: "/practice", component: PracticeScreen }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/training", component: TrainingScreen }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/training/$exerciseId",
+    component: function ExerciseRoute() {
+      const { exerciseId } = useParams({ from: "/training/$exerciseId" });
+      return <ExerciseScreen exerciseId={exerciseId} />;
+    },
+  }),
   createRoute({ getParentRoute: () => rootRoute, path: "/progress", component: ProgressScreen }),
   createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsScreen }),
   createRoute({ getParentRoute: () => rootRoute, path: "/dev/ui", component: UiKitScreen }),

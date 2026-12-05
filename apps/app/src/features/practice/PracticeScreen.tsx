@@ -3,7 +3,8 @@ import { useT } from "../../shared/i18n";
 import { PlannedSection } from "../../shared/ui/PlannedList";
 
 /**
- * Практика — усе, що закріплює знання, з усіх курсів: повторення, контрольні, розминка.
+ * Практика — усе, що закріплює знання, з усіх курсів: повторення й контрольні.
+ * Вправи на увагу/пам'ять/логіку — окремий розділ «Тренування».
  * Тут «робимо»; результати дивимось у «Прогресі».
  */
 export function PracticeScreen() {
@@ -32,19 +33,6 @@ export function PracticeScreen() {
                 label: t("practice.modules.pendingChecks"),
               },
               { id: "retakes", icon: "replay", stage: 5, label: t("practice.modules.retakes") },
-            ]}
-          />
-          <PlannedSection
-            title={t("practice.warmup.title")}
-            hint={t("practice.warmup.hint")}
-            items={[
-              {
-                id: "attention",
-                icon: "center_focus_strong",
-                label: t("practice.modules.attention"),
-              },
-              { id: "memory", icon: "grid_view", label: t("practice.modules.memory") },
-              { id: "logic", icon: "extension", label: t("practice.modules.logic") },
             ]}
           />
         </div>

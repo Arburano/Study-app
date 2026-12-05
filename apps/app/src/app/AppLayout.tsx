@@ -4,8 +4,9 @@ import { useT } from "../shared/i18n";
 import { useAutoSync } from "../shared/sync/useAutoSync";
 import { RouterLink } from "./RouterLink";
 
-// Чотири розділи верхнього рівня — кожен відповідає на одне питання (docs/adr/0003-navigation-courses.md):
-// Сьогодні — що робити зараз? Курси — що я вивчаю? Практика — як закріпити? Прогрес — що я вже знаю?
+// П'ять розділів верхнього рівня — кожен відповідає на одне питання (docs/adr/0003-navigation-courses.md):
+// Сьогодні — що робити зараз? Курси — що я вивчаю? Практика — як закріпити?
+// Тренування — розім'яти мозок. Прогрес — що я вже знаю?
 const SECTIONS = [
   { id: "home", to: "/", icon: "today", match: (p: string) => p === "/" },
   { id: "courses", to: "/courses", icon: "school", match: (p: string) => p.startsWith("/courses") },
@@ -14,6 +15,12 @@ const SECTIONS = [
     to: "/practice",
     icon: "exercise",
     match: (p: string) => p.startsWith("/practice"),
+  },
+  {
+    id: "training",
+    to: "/training",
+    icon: "neurology",
+    match: (p: string) => p.startsWith("/training"),
   },
   {
     id: "progress",

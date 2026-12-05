@@ -132,26 +132,27 @@ Study-app/
 
 ### Модулі фронтенду (`apps/app/src/features/`)
 
-Навігація — [ADR 0003](adr/0003-navigation-courses.md): Сьогодні · Курси · Практика · Прогрес; мови, лабораторія й тіло — вкладки курсів. Спільний для кількох фіч список курсів — `src/shared/courses/`.
+Навігація — [ADR 0003](adr/0003-navigation-courses.md): Сьогодні · Курси · Практика · Тренування · Прогрес; мови, лабораторія й тіло — вкладки курсів. Спільний для кількох фіч список курсів — `src/shared/courses/`.
 
-| Фіча             | Відповідає за                                                                         | Екрани                                           |
-| ---------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `home`           | «Сьогодні»: розклад, ціль дня, коротко про тиждень, продовжити курси                  | `/`                                              |
-| `practice`       | наскрізна практика: повторення з усіх курсів, контрольні, розминка                    | `/practice`                                      |
-| `progress`       | звіт за тиждень, оцінки, прогалини, білі плями                                        | `/progress`                                      |
-| `catalog`        | пошук медіа (TMDB/AniList/YouTube/локальні), деталі, аналіз серії до перегляду        | `/courses/:c/materials`, `/courses/:c/media/:id` |
-| `player`         | плеєр, субтитри, жести/хоткеї, автопауза, shadowing                                   | `/courses/:c/watch/:id`                          |
-| `word-inspector` | інспектор слова, словник Kaikki, ШІ-переклад у контексті                              | панель у плеєрі/уроці                            |
-| `vocab`          | словник, картки, фільтри, CEFR-профіль                                                | `/courses/:c/vocab`                              |
-| `review`         | FSRS-сесія                                                                            | `/practice/review`                               |
-| `downloads`      | черга завантажень, офлайн-медіа                                                       | `/downloads`                                     |
-| `courses`        | список курсів, сторінка курсу з вкладками, план, діагностика, контроль (LearnHarness) | `/courses…`                                      |
-| `lesson`         | урок: читалка блоків, виділення, конспект, ШІ-питання, ШІ-демо                        | `/courses/:c/lessons/:l`                         |
-| `mindmap`        | граф курсу, розблокування, свіжість 1-2-3                                             | `/courses/:c/map`                                |
-| `body`           | 3D-тіло, системи, X-Ray, прогрес                                                      | `/courses/anatomy/practice/body`                 |
-| `lab`            | симулятори, мультиметр, код, автоперевірка                                            | `/courses/:c/practice/…`                         |
-| `sync`           | статус, журнал, «Синхронізувати зараз», конфлікти                                     | індикатор + налаштування                         |
-| `settings`       | налаштування, ключі, джерела/аддони                                                   | `/settings`                                      |
+| Фіча             | Відповідає за                                                                                | Екрани                                           |
+| ---------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `home`           | «Сьогодні»: розклад, ціль дня, коротко про тиждень, продовжити курси                         | `/`                                              |
+| `practice`       | наскрізна практика: повторення з усіх курсів, контрольні                                     | `/practice`                                      |
+| `training`       | вправи на увагу, пам'ять, логіку, швидкість; рекорди (логіка — `packages/core/src/training`) | `/training`, `/training/:id`                     |
+| `progress`       | звіт за тиждень, оцінки, прогалини, білі плями                                               | `/progress`                                      |
+| `catalog`        | пошук медіа (TMDB/AniList/YouTube/локальні), деталі, аналіз серії до перегляду               | `/courses/:c/materials`, `/courses/:c/media/:id` |
+| `player`         | плеєр, субтитри, жести/хоткеї, автопауза, shadowing                                          | `/courses/:c/watch/:id`                          |
+| `word-inspector` | інспектор слова, словник Kaikki, ШІ-переклад у контексті                                     | панель у плеєрі/уроці                            |
+| `vocab`          | словник, картки, фільтри, CEFR-профіль                                                       | `/courses/:c/vocab`                              |
+| `review`         | FSRS-сесія                                                                                   | `/practice/review`                               |
+| `downloads`      | черга завантажень, офлайн-медіа                                                              | `/downloads`                                     |
+| `courses`        | список курсів, сторінка курсу з вкладками, план, діагностика, контроль (LearnHarness)        | `/courses…`                                      |
+| `lesson`         | урок: читалка блоків, виділення, конспект, ШІ-питання, ШІ-демо                               | `/courses/:c/lessons/:l`                         |
+| `mindmap`        | граф курсу, розблокування, свіжість 1-2-3                                                    | `/courses/:c/map`                                |
+| `body`           | 3D-тіло, системи, X-Ray, прогрес                                                             | `/courses/anatomy/practice/body`                 |
+| `lab`            | симулятори, мультиметр, код, автоперевірка                                                   | `/courses/:c/practice/…`                         |
+| `sync`           | статус, журнал, «Синхронізувати зараз», конфлікти                                            | індикатор + налаштування                         |
+| `settings`       | налаштування, ключі, джерела/аддони                                                          | `/settings`                                      |
 
 Правило залежностей: `routes → features → (packages/ui, packages/core, packages/db, packages/sync, packages/ai, packages/media-sources) → platform`. Фічі **не імпортують одна одну напряму** — спільне виноситься в `packages/*` або спілкується через події/маршрути. `packages/core` не залежить ні від чого платформного.
 
@@ -172,7 +173,7 @@ Study-app/
 
 Репозиторій (`createRepository` у `packages/db`) при кожному записі ставить новий `rev`, `updated_at`, `device_id` і **в тій самій транзакції** кладе рядок у `sync_outbox` та зберігає стан годинника HLC (`local_meta.hlc_last`). Реєстр синхронізованих таблиць і режим злиття (`lww` / `append`) — `SYNCED_TABLES` у `packages/db/src/tables.ts`.
 
-Реалізовано на етапі 0: `media`, `media_episode`, `media_progress`, `vocab_word`, `vocab_context`, `srs_card`, `srs_review_log`, `activity_log` + локальні `sync_outbox`, `local_meta`. Решта таблиць нижче з'являється міграціями на своїх етапах.
+Реалізовано на етапі 0: `media`, `media_episode`, `media_progress`, `vocab_word`, `vocab_context`, `srs_card`, `srs_review_log`, `activity_log`, `training_attempt` + локальні `sync_outbox`, `local_meta`. Решта таблиць нижче з'являється міграціями на своїх етапах.
 
 ### Таблиці (основні)
 
@@ -210,6 +211,7 @@ Study-app/
 
 - `study_session` — `planned_at`, `track`, `title`, `duration_min`, `status` (scheduled / due / completed).
 - `activity_log` — **append-only**: `kind`, `minutes`, `ref_id` (для барчарту, стріку, ціли дня).
+- `training_attempt` — **append-only**: `exercise` (schulte / corsi / series / sprint), `score` (одиниця — у каталозі вправ: секунди / обсяг / правильні), `level`, `mistakes`, `duration_ms`, `at`.
 
 **Локальні (не синхронізуються)**
 
@@ -241,7 +243,7 @@ Study-app/
 ```
 
 - **Курсор — `server_seq`, а не час пристрою**: монотонний лічильник, який присвоює скрипт. Годинники пристроїв не впливають на те, що «пропустили».
-- **LWW за `rev` (HLC)** для звичайних таблиць; **append-only** таблиці (`srs_review_log`, `assessment_attempt`, `lab_attempt`, `activity_log`) тільки дописуються. Поточний стан FSRS-картки — LWW, але при конфлікті можна перерахувати з логів.
+- **LWW за `rev` (HLC)** для звичайних таблиць; **append-only** таблиці (`srs_review_log`, `assessment_attempt`, `lab_attempt`, `activity_log`, `training_attempt`) тільки дописуються. Поточний стан FSRS-картки — LWW, але при конфлікті можна перерахувати з логів.
 - Ключ API — **у тілі запиту** (GAS не дає читати заголовки в `doPost`). Ключ — у сховищі секретів (`platform/secrets`), URL веб-додатку — у налаштуваннях.
 - Протокол — zod-схеми в `packages/sync/src/protocol.ts` (`v: 1`); клієнт — `syncOnce` (обмін пачками, поки є що відправити/отримати; outbox чиститься лише після відповіді сервера).
 - Сервер: аркуш = таблиця, рядок 1 — SQL-імена колонок + `server_seq`; усі клітинки текстові (формат «@»), щоб Sheets не перетворював значення на числа/дати — типи відновлює клієнт за схемою Drizzle. Нові колонки додаються автоматично. Лічильник `server_seq` — у Script properties. Логіка злиття — чиста функція `handleSync` (`services/gas-connector/src/core.ts`), покрита тестами разом із двома «пристроями» на справжніх `packages/db` і `packages/sync`.

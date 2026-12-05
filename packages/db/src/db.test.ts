@@ -6,6 +6,7 @@ import {
   createRepository,
   getMeta,
   META,
+  MIGRATIONS,
   migrate,
   openStore,
   pendingCount,
@@ -27,7 +28,8 @@ async function device(kind: string, time = fakeTime()) {
 describe("migrate", () => {
   it("is idempotent", async () => {
     const ex = createNodeExecutor();
-    expect(await migrate(ex)).toEqual(["0000_init"]);
+    expect(await migrate(ex)).toEqual(MIGRATIONS.map((m) => m.name));
+    expect(MIGRATIONS.length).toBeGreaterThan(1);
     expect(await migrate(ex)).toEqual([]);
   });
 });

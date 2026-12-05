@@ -15,6 +15,7 @@ export const SYNCED_TABLES = {
   srs_card: { table: s.srsCard, mode: "lww" },
   srs_review_log: { table: s.srsReviewLog, mode: "append" },
   activity_log: { table: s.activityLog, mode: "append" },
+  training_attempt: { table: s.trainingAttempt, mode: "append" },
 } as const satisfies Record<string, { table: SQLiteTable; mode: "lww" | "append" }>;
 
 export type SyncedTableName = keyof typeof SYNCED_TABLES;

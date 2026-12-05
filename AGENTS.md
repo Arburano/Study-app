@@ -30,8 +30,9 @@ Tauri v2 (Rust) · React 19 + TypeScript strict + Vite · TanStack Router + Quer
 ```
 apps/app/            Tauri-застосунок: src/ (React), src-tauri/ (Rust, міграції, capabilities)
   src/routes/        тонкі маршрути — тільки склеюють фічі
-  src/features/      вертикальні модулі: home, courses, practice, progress, catalog, player,
-                     word-inspector, vocab, review, downloads, lesson, mindmap, body, lab, settings
+  src/features/      вертикальні модулі: home, courses, practice, training, progress, catalog,
+                     player, word-inspector, vocab, review, downloads, lesson, mindmap, body,
+                     lab, settings
   src/platform/      адаптери до Tauri (db, fs, media, sync, secrets) + mock-реалізації
 packages/ui          дизайн-система: примітиви, ScreenShell, Sheet, useLayoutClass
 packages/core        чиста логіка без React/Tauri: субтитри, токенізація, лематизація,
@@ -70,7 +71,7 @@ services/gas-connector      Google Apps Script конектор (TypeScript + cl
 
 - Кожна синхронізована таблиця має `id` (UUIDv7), `created_at`, `updated_at`, `rev` (HLC), `device_id`, `is_deleted`. Писати в БД **тільки через репозиторії** `packages/db` — вони оновлюють `rev` і додають рядок у `sync_outbox`.
 - Ніколи не видаляй рядки фізично в синхронізованих таблицях — `is_deleted = 1`.
-- Append-only таблиці (`srs_review_log`, `assessment_attempt`, `lab_attempt`, `activity_log`) — тільки INSERT.
+- Append-only таблиці (`srs_review_log`, `assessment_attempt`, `lab_attempt`, `activity_log`, `training_attempt`) — тільки INSERT.
 - Зміна схеми = нова міграція Drizzle (`pnpm --filter @study/db generate`) + оновлення `docs/ARCHITECTURE.md` §4. Нова синхронізована таблиця — ще й запис у `SYNCED_TABLES` (`packages/db/src/tables.ts`), а append-only — у `APPEND_ONLY` конектора. Нові колонки конектор додає в аркуш сам.
 - Курсор синхронізації — `server_seq` від GAS, не час пристрою.
 - Довгі тексти (уроки, конспекти) — файли `.md` з YAML front matter; у БД лише посилання + FTS.
