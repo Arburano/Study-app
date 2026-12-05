@@ -32,8 +32,9 @@ export interface CorsiState {
   over: boolean;
 }
 
-export function corsiStart(): CorsiState {
-  return { length: CORSI_START, failsAtLength: 0, span: 0, over: false };
+export function corsiStart(length = CORSI_START): CorsiState {
+  // Старт із довшої послідовності (адаптивно) зараховує попередню довжину як пройдену.
+  return { length, failsAtLength: 0, span: length > CORSI_START ? length - 1 : 0, over: false };
 }
 
 export function corsiRound(state: CorsiState, correct: boolean): CorsiState {

@@ -1,4 +1,12 @@
-import { bestScore, EXERCISES, type ExerciseId, findExercise, isRecord } from "@study/core";
+import {
+  bestScore,
+  EXERCISES,
+  type ExerciseId,
+  findExercise,
+  isRecord,
+  type LastAttempt,
+  nextLevel,
+} from "@study/core";
 import { createRepository, schema } from "@study/db";
 import { getLocalStore } from "../../shared/data/localStore";
 
@@ -11,8 +19,10 @@ export interface GameResult {
 
 export interface ExerciseStats {
   best?: number;
-  last?: number;
+  last?: LastAttempt;
   attempts: number;
+  /** Стартовий рівень наступної спроби (адаптивна складність). */
+  nextLevel: number;
 }
 
 export type StatsMap = Record<ExerciseId, ExerciseStats>;
@@ -30,8 +40,16 @@ export async function loadStats(): Promise<StatsMap> {
   const rows = (await attempts.list()).sort((a, b) => a.at - b.at);
   const out = {} as StatsMap;
   for (const info of EXERCISES) {
-    const scores = rows.filter((r) => r.exercise === info.id).map((r) => r.score);
-    out[info.id] = { best: bestScore(info, scores), last: scores.at(-1), attempts: scores.length };
+    const own = rows.filter((r) => r.exercise === info.id);
+    const scores = own.map((r) => r.score);
+    const lastRow = own.at(-1);
+    const last = lastRow ? { score: lastRow.score, level: lastRow.level } : undefined;
+    out[info.id] = {
+      best: bestScore(info, scores),
+      last,
+      attempts: scores.length,
+      nextLevel: nextLevel(info.id, last),
+    };
   }
   return out;
 }

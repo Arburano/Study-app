@@ -1,6 +1,7 @@
-import { ScreenShell } from "@study/ui";
+import { ScreenShell, SectionHeader } from "@study/ui";
 import { useT } from "../../shared/i18n";
 import { PlannedSection } from "../../shared/ui/PlannedList";
+import { ActivityCharts } from "./ActivityCharts";
 
 /** Прогрес — звіт за тиждень, оцінки, прогалини й білі плями по всіх курсах. */
 export function ProgressScreen() {
@@ -10,13 +11,11 @@ export function ProgressScreen() {
       header={{ title: t("progress.title"), meta: t("progress.meta"), large: true }}
       primary={
         <div className="flex flex-col gap-8">
-          <PlannedSection
-            title={t("progress.week.title")}
-            hint={t("progress.week.hint")}
-            items={[
-              { id: "week", icon: "bar_chart", stage: 2, label: t("progress.modules.weekChart") },
-            ]}
-          />
+          <section className="flex flex-col gap-3">
+            <SectionHeader title={t("progress.week.title")} />
+            <p className="t-body-md text-on-surface-variant">{t("progress.week.hint")}</p>
+            <ActivityCharts />
+          </section>
           <PlannedSection
             title={t("progress.grades.title")}
             hint={t("progress.grades.hint")}

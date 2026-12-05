@@ -11,8 +11,9 @@ export interface SprintProblem {
   options: number[];
 }
 
-export function sprintLevel(correct: number): 1 | 2 | 3 {
-  return correct < 8 ? 1 : correct < 18 ? 2 : 3;
+export function sprintLevel(correct: number, start: 1 | 2 | 3 = 1): 1 | 2 | 3 {
+  const base = correct < 8 ? 1 : correct < 18 ? 2 : 3;
+  return Math.max(base, start) as 1 | 2 | 3;
 }
 
 export function sprintProblem(rng: Rng, level: 1 | 2 | 3): SprintProblem {

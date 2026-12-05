@@ -1,21 +1,31 @@
-import { type ExerciseId, findExercise } from "@study/core";
+import { DEFAULT_LEVEL, type ExerciseId, findExercise } from "@study/core";
 import { Button, Card, EmptyState, MetaLabel, ScreenShell } from "@study/ui";
 import { type ComponentType, useCallback, useEffect, useState } from "react";
 import { useI18n } from "../../shared/i18n";
+import { formatLevel, formatScore } from "../../shared/training/format";
 import { ButtonLink, IconLink } from "../../shared/ui/ButtonLink";
-import { formatScore } from "./format";
 import { CorsiGame } from "./games/CorsiGame";
+import { DifferencesGame } from "./games/DifferencesGame";
+import { MatrixGame } from "./games/MatrixGame";
+import { NbackGame } from "./games/NbackGame";
 import { SchulteGame } from "./games/SchulteGame";
 import { SeriesGame } from "./games/SeriesGame";
 import { SprintGame } from "./games/SprintGame";
+import type { GameProps } from "./games/types";
 import { type ExerciseStats, type GameResult, loadStats, saveResult } from "./results";
 
-const GAMES: Record<ExerciseId, ComponentType<{ onFinish: (r: GameResult) => void }>> = {
+const GAMES: Record<ExerciseId, ComponentType<GameProps>> = {
   schulte: SchulteGame,
+  differences: DifferencesGame,
   corsi: CorsiGame,
+  nback: NbackGame,
   series: SeriesGame,
+  matrix: MatrixGame,
   sprint: SprintGame,
 };
+
+/** Вправи з фіксованою складністю — рівень не показуємо. */
+const FIXED_LEVEL: ReadonlySet<ExerciseId> = new Set(["schulte"]);
 
 type Phase =
   | { kind: "intro" }
@@ -66,6 +76,8 @@ export function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
   }
 
   const Game = GAMES[info.id];
+  const level = stats?.nextLevel ?? DEFAULT_LEVEL[info.id];
+  const showLevel = !FIXED_LEVEL.has(info.id);
   const start = () => {
     setRun((r) => r + 1);
     setPhase({ kind: "play", run: run + 1 });
@@ -82,15 +94,23 @@ export function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
       }}
       primary={
         phase.kind === "play" ? (
-          <Game key={phase.run} onFinish={finish} />
+          <Game key={phase.run} startLevel={level} onFinish={finish} />
         ) : phase.kind === "intro" ? (
           <Card className="flex flex-col gap-4">
             <p className="t-body-lg">{t(`training.exercises.${info.id}.rules`)}</p>
-            {stats?.best !== undefined && (
-              <MetaLabel>
-                {t("training.best")} · {formatScore(t, locale, info, stats.best)}
-              </MetaLabel>
-            )}
+            <div className="flex flex-col gap-1">
+              {showLevel && (
+                <MetaLabel strong>
+                  {formatLevel(t, info, level)}
+                  {stats?.last ? ` · ${t("training.adaptive")}` : ""}
+                </MetaLabel>
+              )}
+              {stats?.best !== undefined && (
+                <MetaLabel>
+                  {t("training.best")} · {formatScore(t, locale, info, stats.best)}
+                </MetaLabel>
+              )}
+            </div>
             <Button variant="primary" icon="play_arrow" onClick={start} className="self-start">
               {t("training.start")}
             </Button>
@@ -107,6 +127,11 @@ export function ExerciseScreen({ exerciseId }: { exerciseId: string }) {
                 ? ` · ${t("training.best")} · ${formatScore(t, locale, info, stats.best)}`
                 : ""}
             </MetaLabel>
+            {showLevel && stats && stats.attempts > 0 && !phase.saveFailed && (
+              <span className="t-body-md text-on-surface-variant">
+                {t("training.nextStart", { level: formatLevel(t, info, stats.nextLevel) })}
+              </span>
+            )}
             {phase.saveFailed && (
               <span className="t-body-md text-error">{t("training.saveFailed")}</span>
             )}

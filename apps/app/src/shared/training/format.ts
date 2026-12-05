@@ -1,5 +1,5 @@
 import type { ExerciseInfo } from "@study/core";
-import type { TFunction } from "../../shared/i18n";
+import type { TFunction } from "../i18n";
 
 /** Результат у одиницях вправи: «23,4 с», «Обсяг 6», «12 правильних». */
 export function formatScore(
@@ -17,6 +17,8 @@ export function formatScore(
       return t("training.score.span", { value: score });
     case "correct":
       return t("training.score.correct", { count: score });
+    case "percent":
+      return t("training.score.percent", { value: Math.round(score) });
   }
 }
 
@@ -26,3 +28,15 @@ export const SKILL_ICONS = {
   logic: "extension",
   speed: "bolt",
 } as const;
+
+/** Підпис рівня для вправи: «N = 2», «Старт: 5 клітинок», «Рівень 2». */
+export function formatLevel(t: TFunction, info: ExerciseInfo, level: number): string {
+  switch (info.id) {
+    case "nback":
+      return t("training.level.nback", { value: level });
+    case "corsi":
+      return t("training.level.corsi", { value: level });
+    default:
+      return t("training.level.generic", { value: level });
+  }
+}

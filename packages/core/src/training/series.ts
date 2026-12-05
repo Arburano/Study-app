@@ -80,7 +80,8 @@ export function seriesQuestion(rng: Rng, level: 1 | 2 | 3): SeriesQuestion {
 
 export const SERIES_LENGTH = 10;
 
-/** Рівень за номером питання: 3 легкі, 4 середні, 3 складні. */
-export function seriesLevel(index: number): 1 | 2 | 3 {
-  return index < 3 ? 1 : index < 7 ? 2 : 3;
+/** Рівень за номером питання: 3 легкі, 4 середні, 3 складні; не нижче стартового. */
+export function seriesLevel(index: number, start: 1 | 2 | 3 = 1): 1 | 2 | 3 {
+  const base = index < 3 ? 1 : index < 7 ? 2 : 3;
+  return Math.max(base, start) as 1 | 2 | 3;
 }

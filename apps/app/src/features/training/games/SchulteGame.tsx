@@ -2,14 +2,14 @@ import { createRng, schulteDone, schulteGrid, schulteStart, schulteTap } from "@
 import { cn } from "@study/ui";
 import { useMemo, useRef, useState } from "react";
 import { useT } from "../../../shared/i18n";
-import type { GameResult } from "../results";
 import { Stat } from "./Stat";
+import type { GameProps } from "./types";
 import { formatSeconds, useNow } from "./useTicker";
 
 const SIZE = 5;
 
 /** Таблиця Шульте 5×5 (увага): знайти 1…25 по черзі. Результат — секунди. */
-export function SchulteGame({ onFinish }: { onFinish: (r: GameResult) => void }) {
+export function SchulteGame({ onFinish }: Pick<GameProps, "onFinish">) {
   const t = useT();
   const grid = useMemo(() => schulteGrid(createRng(), SIZE), []);
   const [state, setState] = useState(() => schulteStart(SIZE));
@@ -30,6 +30,7 @@ export function SchulteGame({ onFinish }: { onFinish: (r: GameResult) => void })
       const durationMs = performance.now() - startedAt.current;
       onFinish({
         score: Math.round(durationMs / 100) / 10,
+        level: 1,
         mistakes: nextState.mistakes,
         durationMs: Math.round(durationMs),
       });

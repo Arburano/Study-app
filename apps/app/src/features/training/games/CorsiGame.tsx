@@ -9,8 +9,8 @@ import {
 import { cn, MetaLabel } from "@study/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../../../shared/i18n";
-import type { GameResult } from "../results";
 import { Stat } from "./Stat";
+import type { GameProps } from "./types";
 
 const ON_MS = 650;
 const GAP_MS = 250;
@@ -18,11 +18,11 @@ const GAP_MS = 250;
 type Phase = "show" | "input" | "feedback";
 
 /** Блоки Корсі 3×3 (зорово-просторова пам'ять). Результат — найдовша повторена послідовність. */
-export function CorsiGame({ onFinish }: { onFinish: (r: GameResult) => void }) {
+export function CorsiGame({ startLevel, onFinish }: GameProps) {
   const t = useT();
   const rng = useMemo(() => createRng(), []);
-  const [state, setState] = useState(corsiStart);
-  const [sequence, setSequence] = useState(() => corsiSequence(rng, corsiStart().length));
+  const [state, setState] = useState(() => corsiStart(startLevel));
+  const [sequence, setSequence] = useState(() => corsiSequence(rng, startLevel));
   const [phase, setPhase] = useState<Phase>("show");
   const [lit, setLit] = useState<number | null>(null);
   const [input, setInput] = useState<number[]>([]);
@@ -60,7 +60,7 @@ export function CorsiGame({ onFinish }: { onFinish: (r: GameResult) => void }) {
       setFeedback(null);
       if (next.over) {
         const durationMs = Math.round(performance.now() - startedAt.current);
-        onFinish({ score: next.span, level: next.span, mistakes: mistakes.current, durationMs });
+        onFinish({ score: next.span, level: startLevel, mistakes: mistakes.current, durationMs });
         return;
       }
       setState(next);

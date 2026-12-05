@@ -150,6 +150,18 @@ export const en: Messages = {
         rules:
           "Tap the numbers from 1 to 25 in order as fast as you can. Keep your eyes on the centre of the table. Mistakes are counted but don't stop you.",
       },
+      differences: {
+        title: "Spot the differences",
+        short: "Two grids of shapes — find what changed.",
+        rules:
+          "A few shapes on the right have been replaced. Tap the changed cells in the right grid. Three rounds; the result is the total time. Wrong taps count as mistakes.",
+      },
+      nback: {
+        title: "N-back",
+        short: "Did this cell light up N steps ago?",
+        rules:
+          "One cell lights up each step. Press “Match” (Space on PC) if it is the same cell as N steps ago. Otherwise do nothing. 20 steps; the result is accuracy.",
+      },
       corsi: {
         title: "Corsi blocks",
         short: "Remember the order in which the cells lit up.",
@@ -160,6 +172,12 @@ export const en: Messages = {
         title: "Continue the series",
         short: "Find the pattern and the next number.",
         rules: "10 number series, from easy to hard. Find the rule and pick the next number.",
+      },
+      matrix: {
+        title: "Matrices",
+        short: "A 3×3 grid with one rule — which number replaces “?”.",
+        rules:
+          "Numbers in rows and columns follow one rule (step, sum, product…). Find it and pick the number for the bottom-right cell. 8 matrices.",
       },
       sprint: {
         title: "Math sprint",
@@ -172,7 +190,24 @@ export const en: Messages = {
       seconds: "{value} s",
       span: "Span {value}",
       correct: { one: "{count} correct", other: "{count} correct" },
+      percent: "{value}%",
     },
+    level: {
+      generic: "Level {value}",
+      nback: "N = {value}",
+      corsi: "Start: {value} cells",
+    },
+    adaptive: "based on your last result",
+    nextStart: "Next attempt: {level}",
+    matrixQuestion: "Matrix · {n}/{total}",
+    nbackWarmup: "Memorise the first steps",
+    nbackTrial: "Step · {n}/{total}",
+    nbackNoMatch: "Not a match",
+    match: "Match",
+    round: "Round",
+    found: "Found",
+    original: "Original",
+    tapDifferences: "Tap the differences",
     best: "Best",
     last: "Last",
     never: "Not tried yet",
@@ -187,7 +222,7 @@ export const en: Messages = {
     watch: "Watch…",
     repeat: "Repeat the order",
     length: "Length",
-    question: "Series {n} of {total}",
+    question: "Series · {n}/{total}",
     correct: "Correct",
     wrong: "No — it's {answer}",
     wrongShort: "Mistake",
@@ -200,7 +235,24 @@ export const en: Messages = {
   progress: {
     title: "Progress",
     meta: "Grades · gaps · white spots",
-    week: { title: "Weekly report", hint: "Minutes per day and course, streak, daily goal." },
+    loadFailed: "Couldn't load statistics",
+    weekTotal: "Last 7 days",
+    streak: "Streak",
+    days: { one: "{count} day", other: "{count} days" },
+    minutes: "{value} min",
+    minutesByDay: "Minutes per day",
+    day: "Day",
+    minutesCol: "Minutes",
+    date: "Date",
+    trainingTrend: "Training trend",
+    noTraining: "No training attempts yet",
+    toTraining: "Go to training",
+    lowerBetter: "Last 20 attempts · lower is better",
+    higherBetter: "Last 20 attempts · higher is better",
+    week: {
+      title: "Weekly report",
+      hint: "How long you studied each day, your streak, and the training trend.",
+    },
     grades: { title: "Grades", hint: "Check and test results per course, and the trend." },
     gaps: {
       title: "Gaps",

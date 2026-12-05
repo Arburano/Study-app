@@ -20,6 +20,7 @@ const routes = process.argv.slice(2).length
       "/practice",
       "/training",
       "/training/schulte",
+      "/training/nback",
       "/progress",
       "/settings",
       "/dev/ui",

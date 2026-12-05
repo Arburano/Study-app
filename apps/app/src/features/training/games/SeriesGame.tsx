@@ -1,16 +1,17 @@
-import { createRng, SERIES_LENGTH, seriesLevel, seriesQuestion } from "@study/core";
+import { asLevel3, createRng, SERIES_LENGTH, seriesLevel, seriesQuestion } from "@study/core";
 import { MetaLabel } from "@study/ui";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useT } from "../../../shared/i18n";
-import type { GameResult } from "../results";
 import { Choices } from "./Choices";
+import type { GameProps } from "./types";
 
 /** «Продовж ряд» (логіка): 10 рядів, складність росте. Результат — кількість правильних. */
-export function SeriesGame({ onFinish }: { onFinish: (r: GameResult) => void }) {
+export function SeriesGame({ startLevel, onFinish }: GameProps) {
   const t = useT();
+  const start = asLevel3(startLevel);
   const rng = useMemo(() => createRng(), []);
   const [index, setIndex] = useState(0);
-  const [question, setQuestion] = useState(() => seriesQuestion(rng, seriesLevel(0)));
+  const [question, setQuestion] = useState(() => seriesQuestion(rng, seriesLevel(0, start)));
   const [reveal, setReveal] = useState<{ answer: number; picked: number } | null>(null);
   const correct = useRef(0);
   const startedAt = useRef(performance.now());
@@ -27,20 +28,20 @@ export function SeriesGame({ onFinish }: { onFinish: (r: GameResult) => void }) 
           if (next >= SERIES_LENGTH) {
             onFinish({
               score: correct.current,
-              level: 3,
+              level: start,
               mistakes: SERIES_LENGTH - correct.current,
               durationMs: Math.round(performance.now() - startedAt.current),
             });
             return;
           }
           setIndex(next);
-          setQuestion(seriesQuestion(rng, seriesLevel(next)));
+          setQuestion(seriesQuestion(rng, seriesLevel(next, start)));
           setReveal(null);
         },
         ok ? 600 : 1400,
       );
     },
-    [reveal, question, index, rng, onFinish],
+    [reveal, question, index, rng, onFinish, start],
   );
 
   return (

@@ -211,7 +211,7 @@ Study-app/
 
 - `study_session` — `planned_at`, `track`, `title`, `duration_min`, `status` (scheduled / due / completed).
 - `activity_log` — **append-only**: `kind`, `minutes`, `ref_id` (для барчарту, стріку, ціли дня).
-- `training_attempt` — **append-only**: `exercise` (schulte / corsi / series / sprint), `score` (одиниця — у каталозі вправ: секунди / обсяг / правильні), `level`, `mistakes`, `duration_ms`, `at`.
+- `training_attempt` — **append-only**: `exercise` (schulte / differences / corsi / nback / series / matrix / sprint), `score` (одиниця — у каталозі вправ: секунди / обсяг / правильні / відсотки), `level` (стартовий рівень спроби: N для N-back, початкова довжина для Корсі, 1–3 для решти; з нього `nextLevel` рахує старт наступної), `mistakes`, `duration_ms`, `at`.
 
 **Локальні (не синхронізуються)**
 

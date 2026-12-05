@@ -1,3 +1,6 @@
+export { BarChart } from "./charts/BarChart";
+export { LineChart } from "./charts/LineChart";
+export type { ChartDatum } from "./charts/shared";
 export { cn } from "./cn";
 export { LayoutProvider, useLayoutClass } from "./layout/LayoutProvider";
 export { BREAKPOINTS, computeLayoutClass, isPhone, type LayoutClass } from "./layout/layoutClass";

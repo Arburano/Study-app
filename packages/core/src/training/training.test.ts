@@ -9,6 +9,7 @@ import {
   corsiStart,
   createRng,
   EXERCISES,
+  exercisesOf,
   findExercise,
   isRecord,
   pick,
@@ -65,8 +66,9 @@ describe("random", () => {
 });
 
 describe("exercise catalog", () => {
-  it("one exercise per skill", () => {
-    expect(EXERCISES.map((e) => e.skill).sort()).toEqual([...SKILLS].sort());
+  it("every skill has an exercise and ids are unique", () => {
+    for (const skill of SKILLS) expect(exercisesOf(skill).length).toBeGreaterThan(0);
+    expect(new Set(EXERCISES.map((e) => e.id)).size).toBe(EXERCISES.length);
     expect(findExercise("nope")).toBeUndefined();
   });
 
@@ -170,6 +172,7 @@ describe("sprint", () => {
   });
 
   it("level grows with correct answers", () => {
-    expect([0, 8, 18].map(sprintLevel)).toEqual([1, 2, 3]);
+    expect([0, 8, 18].map((c) => sprintLevel(c))).toEqual([1, 2, 3]);
+    expect(sprintLevel(0, 2)).toBe(2);
   });
 });

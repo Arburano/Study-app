@@ -1,21 +1,22 @@
-import { createRng, SPRINT_SECONDS, sprintLevel, sprintProblem } from "@study/core";
+import { asLevel3, createRng, SPRINT_SECONDS, sprintLevel, sprintProblem } from "@study/core";
 import { MetaLabel } from "@study/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../../../shared/i18n";
-import type { GameResult } from "../results";
 import { Choices } from "./Choices";
 import { Stat } from "./Stat";
+import type { GameProps } from "./types";
 import { formatSeconds, useNow } from "./useTicker";
 
 const LIMIT_MS = SPRINT_SECONDS * 1000;
 
 /** Рахунковий спринт (швидкість мислення): 60 с прикладів. Результат — кількість правильних. */
-export function SprintGame({ onFinish }: { onFinish: (r: GameResult) => void }) {
+export function SprintGame({ startLevel, onFinish }: GameProps) {
   const t = useT();
+  const start = asLevel3(startLevel);
   const rng = useMemo(() => createRng(), []);
   const [correct, setCorrect] = useState(0);
   const [mistakes, setMistakes] = useState(0);
-  const [problem, setProblem] = useState(() => sprintProblem(rng, 1));
+  const [problem, setProblem] = useState(() => sprintProblem(rng, start));
   const [flash, setFlash] = useState<"ok" | "no" | null>(null);
   const startedAt = useRef(performance.now());
   const finished = useRef(false);
@@ -25,8 +26,8 @@ export function SprintGame({ onFinish }: { onFinish: (r: GameResult) => void }) 
   useEffect(() => {
     if (left > 0 || finished.current) return;
     finished.current = true;
-    onFinish({ score: correct, level: sprintLevel(correct), mistakes, durationMs: LIMIT_MS });
-  }, [left, correct, mistakes, onFinish]);
+    onFinish({ score: correct, level: start, mistakes, durationMs: LIMIT_MS });
+  }, [left, correct, mistakes, onFinish, start]);
 
   const pick = useCallback(
     (value: number) => {
@@ -37,9 +38,9 @@ export function SprintGame({ onFinish }: { onFinish: (r: GameResult) => void }) 
       else setMistakes((m) => m + 1);
       setFlash(ok ? "ok" : "no");
       setTimeout(() => setFlash(null), 250);
-      setProblem(sprintProblem(rng, sprintLevel(nextCorrect)));
+      setProblem(sprintProblem(rng, sprintLevel(nextCorrect, start)));
     },
-    [problem, correct, rng],
+    [problem, correct, rng, start],
   );
 
   return (
